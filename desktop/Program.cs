@@ -37,6 +37,8 @@ namespace SintAklatSanayan
                     ExtractEmbeddedResource("style.css", Path.Combine(appDataDir, "css", "style.css"));
                     ExtractEmbeddedResource("app.js", Path.Combine(appDataDir, "js", "app.js"));
                     ExtractEmbeddedResource("modules_data.js", Path.Combine(appDataDir, "js", "modules_data.js"));
+                    ExtractEmbeddedResource("favicon.png", Path.Combine(appDataDir, "assets", "favicon.png"));
+                    ExtractEmbeddedResource("icon.png", Path.Combine(appDataDir, "assets", "icon.png"));
 
                     targetIndex = Path.Combine(appDataDir, "index.html");
                 }
@@ -51,6 +53,17 @@ namespace SintAklatSanayan
                         "SintAklat-sanayan",
                         "window-profile"
                     );
+
+                    // Clear stale Chromium favicon cache so the Windows taskbar always reflects the latest app icon
+                    try
+                    {
+                        string defaultProfileDir = Path.Combine(profileDir, "Default");
+                        string favCache = Path.Combine(defaultProfileDir, "Favicons");
+                        string favJournal = Path.Combine(defaultProfileDir, "Favicons-journal");
+                        if (File.Exists(favCache)) File.Delete(favCache);
+                        if (File.Exists(favJournal)) File.Delete(favJournal);
+                    }
+                    catch { }
 
                     ProcessStartInfo psi = new ProcessStartInfo
                     {

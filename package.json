@@ -8,11 +8,12 @@
     "desktop": "electron .",
     "build:exe": "powershell -ExecutionPolicy Bypass -File ./build-exe.ps1",
     "dist": "electron-builder --win --dir",
-    "cap:copy": "npx cap copy android",
-    "cap:sync": "npx cap sync android"
+    "sync:web": "powershell -ExecutionPolicy Bypass -Command \"Copy-Item -Path index.html -Destination www/index.html -Force; Copy-Item -Path css/* -Destination www/css/ -Recurse -Force; Copy-Item -Path js/* -Destination www/js/ -Recurse -Force; Copy-Item -Path assets/* -Destination www/assets/ -Recurse -Force; if (Test-Path audio) { New-Item -ItemType Directory -Path www/audio -Force | Out-Null; Copy-Item -Path audio/* -Destination www/audio/ -Recurse -Force }\"",
+    "cap:copy": "npm run sync:web && npx cap copy android",
+    "cap:sync": "npm run sync:web && npx cap sync android"
   },
   "build": {
-    "appId": "com.sintaklat.sanayan",
+    "appId": "com.modyul.filipino",
     "productName": "SintAklat-sanayan",
     "includeSubNodeModules": false,
     "nodeGypRebuild": false,
@@ -25,15 +26,15 @@
       "sign": false
     },
     "directories": {
-      "output": "C:/temp/ebook-dist"
+      "output": "dist"
     },
     "files": [
       "main.js",
       "index.html",
       "css/**/*",
       "js/**/*",
-      "www/**/*",
       "assets/**/*",
+      "audio/**/*",
       "desktop/app.ico"
     ]
   },

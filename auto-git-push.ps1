@@ -8,7 +8,7 @@ $watcher.IncludeSubdirectories = $true
 $watcher.EnableRaisingEvents = $true
 
 # Filter out Git, node_modules, and build outputs
-$excludeList = @('\.git', 'node_modules', '\android\app\build', '\android\.gradle', '\.idea')
+$excludeList = @('(^|[\\/])\.git([\\/]|$)', '(^|[\\/])node_modules([\\/]|$)', '(^|[\\/])dist([\\/]|$)', 'android[\\/]app[\\/]build', 'android[\\/]build', 'android[\\/]\.gradle', '(^|[\\/])\.idea([\\/]|$)')
 
 Write-Host "Auto-push active for $repoPath. Press Ctrl+C to stop." -ForegroundColor Cyan
 
