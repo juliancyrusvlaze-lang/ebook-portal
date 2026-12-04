@@ -3,190 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="theme-color" content="#0F235E">
-  <title>SintAklat-sanayan | Interaktibong Aklat at Sanayan sa Filipino</title>
-  <link rel="shortcut icon" href="assets/favicon.png?v=3">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=3">
-  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png?v=3">
-  <link rel="apple-touch-icon" sizes="512x512" href="assets/icon.png?v=3">
+  <meta name="theme-color" content="#4f46e5">
+  <title>SintAklat-sanayan | Masayang Aklat at Sanayan sa Filipino (JHS)</title>
+  <link rel="shortcut icon" href="assets/favicon.png?v=4">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=4">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png?v=4">
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/icon.png?v=4">
+  <!-- Progressive enhancement fonts when online; clean rounded native fallback when 100% offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <!-- HALF-PILLAR IONIC ARCHITECTURAL COLUMNS ON BOTH ENDS OF THE SCREEN -->
-  <aside class="screen-pillar screen-pillar-left" aria-hidden="true">
-    <div class="edge-capital">
-      <svg viewBox="0 0 74 86" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="colShadeL" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#1F429E"/>
-            <stop offset="58%" stop-color="#142B6E"/>
-            <stop offset="100%" stop-color="#0A163A"/>
-          </linearGradient>
-          <linearGradient id="goldDepthL" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#FFE875"/>
-            <stop offset="55%" stop-color="#F2C21A"/>
-            <stop offset="100%" stop-color="#B8890E"/>
-          </linearGradient>
-        </defs>
-        <!-- Top Abacus Slab & Shadow Groove -->
-        <rect x="0" y="2" width="54" height="10" fill="url(#colShadeL)" stroke="url(#goldDepthL)" stroke-width="1.8"/>
-        <rect x="0" y="12" width="48" height="3" fill="#050C21"/>
-        <!-- Recessed Necking Block & Shadow Reveal -->
-        <rect x="0" y="15" width="46" height="9" fill="#0D1E52" stroke="url(#goldDepthL)" stroke-width="1.6"/>
-        <rect x="0" y="24" width="46" height="3" fill="#050C21"/>
-        <!-- Sculpted Ionic Volute Cushion -->
-        <path d="M 0 27 H 48 C 63 27, 72 37, 72 50 C 72 64, 61 73, 46 73 H 0 Z" fill="url(#colShadeL)" stroke="url(#goldDepthL)" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M 0 34 H 38" stroke="url(#goldDepthL)" stroke-width="1.8"/>
-        <path d="M 0 65 H 34" stroke="#050C21" stroke-width="3"/>
-        <!-- Deep Dark Spiral Groove + Luminous Gold Spiral Ridge -->
-        <path d="M 25 29 C 56 26, 70 37, 70 50 C 70 62, 59 71, 46 71 C 34 71, 26 62, 26 50 C 26 40, 35 33, 46 33 C 55 33, 61 40, 61 50 C 61 58, 54 63, 46 63 C 39 63, 35 58, 35 50 C 35 44, 40 40, 46 40 C 51 40, 54 44, 54 49" stroke="#050C21" stroke-width="5.5" stroke-linecap="round"/>
-        <path d="M 25 29 C 56 26, 70 37, 70 50 C 70 62, 59 71, 46 71 C 34 71, 26 62, 26 50 C 26 40, 35 33, 46 33 C 55 33, 61 40, 61 50 C 61 58, 54 63, 46 63 C 39 63, 35 58, 35 50 C 35 44, 40 40, 46 40 C 51 40, 54 44, 54 49" stroke="url(#goldDepthL)" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="46" cy="50" r="6" fill="#050C21"/>
-        <circle cx="46" cy="50" r="4" fill="url(#goldDepthL)"/>
-        <!-- Recessed Necking Collar Above Shaft -->
-        <rect x="0" y="74" width="46" height="11" fill="#08122E" stroke="url(#goldDepthL)" stroke-width="1.8"/>
-        <line x1="0" y1="76" x2="46" y2="76" stroke="#050C21" stroke-width="2.5"/>
-      </svg>
-    </div>
-    <div class="edge-shaft">
-      <span class="flute"></span>
-      <span class="flute"></span>
-      <span class="flute"></span>
-    </div>
-    <div class="edge-plinth">
-      <svg viewBox="0 0 74 50" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="plinthShadeL" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#1F429E"/>
-            <stop offset="58%" stop-color="#142B6E"/>
-            <stop offset="100%" stop-color="#0A163A"/>
-          </linearGradient>
-          <linearGradient id="plinthGoldL" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#FFE875"/>
-            <stop offset="55%" stop-color="#F2C21A"/>
-            <stop offset="100%" stop-color="#B8890E"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="46" height="3" fill="#050C21"/>
-        <rect x="0" y="3" width="50" height="11" rx="2" fill="url(#plinthShadeL)" stroke="url(#plinthGoldL)" stroke-width="1.8"/>
-        <rect x="0" y="14" width="48" height="3" fill="#050C21"/>
-        <rect x="0" y="17" width="59" height="13" rx="2" fill="url(#plinthShadeL)" stroke="url(#plinthGoldL)" stroke-width="1.8"/>
-        <rect x="0" y="30" width="57" height="3" fill="#050C21"/>
-        <rect x="0" y="33" width="70" height="15" rx="1" fill="#0A163A" stroke="url(#plinthGoldL)" stroke-width="2"/>
-      </svg>
-    </div>
-  </aside>
+  <!-- PLAYFUL AMBIENT PASTEL BACKGROUND SHAPES -->
+  <div class="ambient-shapes" aria-hidden="true">
+    <span class="shape-blob blob-sky"></span>
+    <span class="shape-blob blob-mango"></span>
+    <span class="shape-blob blob-mint"></span>
+    <span class="shape-blob blob-berry"></span>
+  </div>
 
-  <aside class="screen-pillar screen-pillar-right" aria-hidden="true">
-    <div class="edge-capital">
-      <svg viewBox="0 0 74 86" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="colShadeR" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#1F429E"/>
-            <stop offset="58%" stop-color="#142B6E"/>
-            <stop offset="100%" stop-color="#0A163A"/>
-          </linearGradient>
-          <linearGradient id="goldDepthR" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#FFE875"/>
-            <stop offset="55%" stop-color="#F2C21A"/>
-            <stop offset="100%" stop-color="#B8890E"/>
-          </linearGradient>
-        </defs>
-        <!-- Top Abacus Slab & Shadow Groove -->
-        <rect x="0" y="2" width="54" height="10" fill="url(#colShadeR)" stroke="url(#goldDepthR)" stroke-width="1.8"/>
-        <rect x="0" y="12" width="48" height="3" fill="#050C21"/>
-        <!-- Recessed Necking Block & Shadow Reveal -->
-        <rect x="0" y="15" width="46" height="9" fill="#0D1E52" stroke="url(#goldDepthR)" stroke-width="1.6"/>
-        <rect x="0" y="24" width="46" height="3" fill="#050C21"/>
-        <!-- Sculpted Ionic Volute Cushion -->
-        <path d="M 0 27 H 48 C 63 27, 72 37, 72 50 C 72 64, 61 73, 46 73 H 0 Z" fill="url(#colShadeR)" stroke="url(#goldDepthR)" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M 0 34 H 38" stroke="url(#goldDepthR)" stroke-width="1.8"/>
-        <path d="M 0 65 H 34" stroke="#050C21" stroke-width="3"/>
-        <!-- Deep Dark Spiral Groove + Luminous Gold Spiral Ridge -->
-        <path d="M 25 29 C 56 26, 70 37, 70 50 C 70 62, 59 71, 46 71 C 34 71, 26 62, 26 50 C 26 40, 35 33, 46 33 C 55 33, 61 40, 61 50 C 61 58, 54 63, 46 63 C 39 63, 35 58, 35 50 C 35 44, 40 40, 46 40 C 51 40, 54 44, 54 49" stroke="#050C21" stroke-width="5.5" stroke-linecap="round"/>
-        <path d="M 25 29 C 56 26, 70 37, 70 50 C 70 62, 59 71, 46 71 C 34 71, 26 62, 26 50 C 26 40, 35 33, 46 33 C 55 33, 61 40, 61 50 C 61 58, 54 63, 46 63 C 39 63, 35 58, 35 50 C 35 44, 40 40, 46 40 C 51 40, 54 44, 54 49" stroke="url(#goldDepthR)" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="46" cy="50" r="6" fill="#050C21"/>
-        <circle cx="46" cy="50" r="4" fill="url(#goldDepthR)"/>
-        <!-- Recessed Necking Collar Above Shaft -->
-        <rect x="0" y="74" width="46" height="11" fill="#08122E" stroke="url(#goldDepthR)" stroke-width="1.8"/>
-        <line x1="0" y1="76" x2="46" y2="76" stroke="#050C21" stroke-width="2.5"/>
-      </svg>
-    </div>
-    <div class="edge-shaft">
-      <span class="flute"></span>
-      <span class="flute"></span>
-      <span class="flute"></span>
-    </div>
-    <div class="edge-plinth">
-      <svg viewBox="0 0 74 50" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="plinthShadeR" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#1F429E"/>
-            <stop offset="58%" stop-color="#142B6E"/>
-            <stop offset="100%" stop-color="#0A163A"/>
-          </linearGradient>
-          <linearGradient id="plinthGoldR" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#FFE875"/>
-            <stop offset="55%" stop-color="#F2C21A"/>
-            <stop offset="100%" stop-color="#B8890E"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="46" height="3" fill="#050C21"/>
-        <rect x="0" y="3" width="50" height="11" rx="2" fill="url(#plinthShadeR)" stroke="url(#plinthGoldR)" stroke-width="1.8"/>
-        <rect x="0" y="14" width="48" height="3" fill="#050C21"/>
-        <rect x="0" y="17" width="59" height="13" rx="2" fill="url(#plinthShadeR)" stroke="url(#plinthGoldR)" stroke-width="1.8"/>
-        <rect x="0" y="30" width="57" height="3" fill="#050C21"/>
-        <rect x="0" y="33" width="70" height="15" rx="1" fill="#0A163A" stroke="url(#plinthGoldR)" stroke-width="2"/>
-      </svg>
-    </div>
-  </aside>
-
-  <!-- MINIMALIST OPENING SPLASH -->
+  <!-- CHEERFUL OPENING STORYBOOK SPLASH -->
   <div id="splashLoader" class="splash-loader" aria-live="polite" aria-label="Naglo-load ang SintAklat-sanayan">
-    <div class="splash-inner">
-      <div class="splash-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="logoGoldSplash" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#FFE875"/>
-              <stop offset="55%" stop-color="#F2C21A"/>
-              <stop offset="100%" stop-color="#B8890E"/>
-            </linearGradient>
-            <linearGradient id="logoBlueSplash" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#1F429E"/>
-              <stop offset="60%" stop-color="#142B6E"/>
-              <stop offset="100%" stop-color="#08122E"/>
-            </linearGradient>
-          </defs>
-          <!-- Beveled Double-Ring Medallion -->
-          <circle cx="32" cy="32" r="30" fill="#08122E" stroke="url(#logoGoldSplash)" stroke-width="2.2"/>
-          <circle cx="32" cy="32" r="26" fill="url(#logoBlueSplash)" stroke="url(#logoGoldSplash)" stroke-width="1" stroke-opacity="0.65"/>
-          <!-- Lower Fluted Ionic Pillar Shaft & Stepped Base -->
-          <rect x="23" y="42" width="18" height="12" fill="#142B6E" stroke="url(#logoGoldSplash)" stroke-width="1.3"/>
-          <rect x="25.5" y="44" width="3" height="9" rx="1.5" fill="#050C21"/>
-          <rect x="30.5" y="44" width="3" height="9" rx="1.5" fill="#050C21"/>
-          <rect x="35.5" y="44" width="3" height="9" rx="1.5" fill="#050C21"/>
-          <rect x="19" y="54" width="26" height="3.2" rx="1" fill="#0D1E52" stroke="url(#logoGoldSplash)" stroke-width="1.3"/>
-          <!-- Twin Ionic Spiral Volute Capital -->
-          <rect x="18" y="36.5" width="28" height="5.5" fill="#0D1E52" stroke="url(#logoGoldSplash)" stroke-width="1.3"/>
-          <circle cx="18" cy="39" r="5" fill="#08122E" stroke="url(#logoGoldSplash)" stroke-width="1.6"/>
-          <path d="M 18 36.2 C 20 36.2, 20.6 37.6, 20.6 39 C 20.6 40.5, 19.4 41.3, 18 41.3 C 16.8 41.3, 16 40.4, 16 39.2 C 16 38.2, 16.8 37.6, 17.8 37.6" stroke="url(#logoGoldSplash)" stroke-width="1.2" stroke-linecap="round"/>
-          <circle cx="18" cy="39" r="1.2" fill="#FFE875"/>
-          <circle cx="46" cy="39" r="5" fill="#08122E" stroke="url(#logoGoldSplash)" stroke-width="1.6"/>
-          <path d="M 46 36.2 C 44 36.2, 43.4 37.6, 43.4 39 C 43.4 40.5, 44.6 41.3, 46 41.3 C 47.2 41.3, 48 40.4, 48 39.2 C 48 38.2, 47.2 37.6, 46.2 37.6" stroke="url(#logoGoldSplash)" stroke-width="1.2" stroke-linecap="round"/>
-          <circle cx="46" cy="39" r="1.2" fill="#FFE875"/>
-          <!-- Open Book / Scroll Above Ionic Capital -->
-          <path d="M 14 20 C 20 17.5, 27 18.5, 32 21.5 C 37 18.5, 44 17.5, 50 20 V 35 C 44 32.5, 37 33.5, 32 36.5 C 27 33.5, 20 32.5, 14 35 Z" fill="#142B6E" stroke="url(#logoGoldSplash)" stroke-width="1.7" stroke-linejoin="round"/>
-          <line x1="32" y1="21.5" x2="32" y2="36.5" stroke="url(#logoGoldSplash)" stroke-width="1.6"/>
-          <path d="M 18 24 C 22 23, 26 23.4, 29 24.8 M 18 28.2 C 22 27.2, 26 27.6, 29 29" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.7" stroke-linecap="round"/>
-          <path d="M 46 24 C 42 23, 38 23.4, 35 24.8 M 46 28.2 C 42 27.2, 38 27.6, 35 29" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.7" stroke-linecap="round"/>
-          <!-- Torch Flame of Wisdom -->
-          <path d="M 32 7 C 35 11, 36 14, 34 17 C 32.8 18.5, 31.2 18.5, 30 17 C 28 14, 29 11, 32 7 Z" fill="url(#logoGoldSplash)"/>
-        </svg>
+    <div class="splash-weave-top" aria-hidden="true"></div>
+    <div class="splash-card">
+      <div class="splash-floating-badges" aria-hidden="true">
+        <span class="mini-float f-1">✨</span>
+        <span class="mini-float f-2">⭐</span>
+        <span class="mini-float f-3">🎨</span>
       </div>
+
+      <div class="loader-book-stage" aria-hidden="true">
+        <div class="loader-crest">⭐</div>
+        <div class="loader-book">
+          <div class="book-page-left"></div>
+          <div class="book-page-flip flip-1"></div>
+          <div class="book-page-flip flip-2"></div>
+          <div class="book-page-flip flip-3"></div>
+          <div class="book-page-right"></div>
+          <div class="book-base-bar"></div>
+        </div>
+      </div>
+
+      <div class="splash-kicker">✨ MASAYANG PAGKATUTO SA FILIPINO ✨</div>
       <h1 class="splash-title">SintAklat-sanayan</h1>
-      <p class="splash-motto">Sinta ang Aklat, Sanayan ng Kaisipan</p>
+      <p class="splash-motto">Sinta ang Aklat, Sanayan ng Kaisipan!</p>
 
       <div class="splash-progress-wrap">
         <div class="splash-progress-track">
@@ -198,63 +61,38 @@
         </div>
       </div>
     </div>
+    <div class="splash-weave-bottom" aria-hidden="true"></div>
   </div>
 
-  <!-- MINIMALIST PAGE FRAME BETWEEN THE TWO SCREEN PILLARS -->
+  <!-- VIBRANT FILIPINO BAHAGHARI TOP ACCENT RIBBON -->
+  <div class="weave-border" aria-hidden="true"></div>
+
   <div class="page-frame">
 
-    <!-- CLEAN ARCHITECTURAL HEADER -->
+    <!-- PLAYFUL JHS STUDENT HEADER -->
     <header class="folio-header">
       <div class="header-inner">
         <div class="brand-seal" onclick="goBack()" tabindex="0" role="button" aria-label="Bumalik sa Talaan ng mga Aklat" title="Bumalik sa Talaan ng mga Aklat">
           <div class="seal-emblem" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="logoGoldHdr" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#FFE875"/>
-                  <stop offset="55%" stop-color="#F2C21A"/>
-                  <stop offset="100%" stop-color="#B8890E"/>
-                </linearGradient>
-                <linearGradient id="logoBlueHdr" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#1F429E"/>
-                  <stop offset="60%" stop-color="#142B6E"/>
-                  <stop offset="100%" stop-color="#08122E"/>
-                </linearGradient>
-              </defs>
-              <!-- Beveled Double-Ring Medallion -->
-              <circle cx="32" cy="32" r="30" fill="#08122E" stroke="url(#logoGoldHdr)" stroke-width="2.2"/>
-              <circle cx="32" cy="32" r="26" fill="url(#logoBlueHdr)" stroke="url(#logoGoldHdr)" stroke-width="1" stroke-opacity="0.65"/>
-              <!-- Lower Fluted Ionic Pillar Shaft & Stepped Base -->
-              <rect x="23" y="42" width="18" height="12" fill="#142B6E" stroke="url(#logoGoldHdr)" stroke-width="1.3"/>
-              <rect x="25.5" y="44" width="3" height="9" rx="1.5" fill="#050C21"/>
-              <rect x="30.5" y="44" width="3" height="9" rx="1.5" fill="#050C21"/>
-              <rect x="35.5" y="44" width="3" height="9" rx="1.5" fill="#050C21"/>
-              <rect x="19" y="54" width="26" height="3.2" rx="1" fill="#0D1E52" stroke="url(#logoGoldHdr)" stroke-width="1.3"/>
-              <!-- Twin Ionic Spiral Volute Capital -->
-              <rect x="18" y="36.5" width="28" height="5.5" fill="#0D1E52" stroke="url(#logoGoldHdr)" stroke-width="1.3"/>
-              <circle cx="18" cy="39" r="5" fill="#08122E" stroke="url(#logoGoldHdr)" stroke-width="1.6"/>
-              <path d="M 18 36.2 C 20 36.2, 20.6 37.6, 20.6 39 C 20.6 40.5, 19.4 41.3, 18 41.3 C 16.8 41.3, 16 40.4, 16 39.2 C 16 38.2, 16.8 37.6, 17.8 37.6" stroke="url(#logoGoldHdr)" stroke-width="1.2" stroke-linecap="round"/>
-              <circle cx="18" cy="39" r="1.2" fill="#FFE875"/>
-              <circle cx="46" cy="39" r="5" fill="#08122E" stroke="url(#logoGoldHdr)" stroke-width="1.6"/>
-              <path d="M 46 36.2 C 44 36.2, 43.4 37.6, 43.4 39 C 43.4 40.5, 44.6 41.3, 46 41.3 C 47.2 41.3, 48 40.4, 48 39.2 C 48 38.2, 47.2 37.6, 46.2 37.6" stroke="url(#logoGoldHdr)" stroke-width="1.2" stroke-linecap="round"/>
-              <circle cx="46" cy="39" r="1.2" fill="#FFE875"/>
-              <!-- Open Book / Scroll Above Ionic Capital -->
-              <path d="M 14 20 C 20 17.5, 27 18.5, 32 21.5 C 37 18.5, 44 17.5, 50 20 V 35 C 44 32.5, 37 33.5, 32 36.5 C 27 33.5, 20 32.5, 14 35 Z" fill="#142B6E" stroke="url(#logoGoldHdr)" stroke-width="1.7" stroke-linejoin="round"/>
-              <line x1="32" y1="21.5" x2="32" y2="36.5" stroke="url(#logoGoldHdr)" stroke-width="1.6"/>
-              <path d="M 18 24 C 22 23, 26 23.4, 29 24.8 M 18 28.2 C 22 27.2, 26 27.6, 29 29" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.7" stroke-linecap="round"/>
-              <path d="M 46 24 C 42 23, 38 23.4, 35 24.8 M 46 28.2 C 42 27.2, 38 27.6, 35 29" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.7" stroke-linecap="round"/>
-              <!-- Torch Flame of Wisdom -->
-              <path d="M 32 7 C 35 11, 36 14, 34 17 C 32.8 18.5, 31.2 18.5, 30 17 C 28 14, 29 11, 32 7 Z" fill="url(#logoGoldHdr)"/>
+            <svg viewBox="0 0 48 48" width="40" height="40" fill="none">
+              <path d="M8 35V15C8 13.3431 9.34315 12 11 12H20C22.2091 12 24 13.7909 24 16V37C21.5 34.8 14 34.5 8 35Z" fill="#38bdf8" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M40 35V15C40 13.3431 38.6569 12 37 12H28C25.7909 12 24 13.7909 24 16V37C26.5 34.8 34 34.5 40 35Z" fill="#fde047" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M6 38H42" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+              <polygon points="24,4 25.9,8.1 30.4,8.6 27,11.6 27.9,16 24,13.7 20.1,16 21,11.6 17.6,8.6 22.1,8.1" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
             </svg>
           </div>
           <div class="brand-titles">
+            <div class="brand-kicker">INTERAKTIBONG AKLAT-QUEST</div>
             <h1>SintAklat-sanayan</h1>
-            <div class="brand-kicker">Filipino &bull; Junior High School</div>
           </div>
         </div>
 
         <div class="header-meta">
-          <span class="meta-edition">Baitang 7&ndash;10</span>
+          <div class="star-xp-pill" title="Mga bituing naipon mo sa pagbabasa at pagsagot ng Sanayan!">
+            <span class="star-xp-icon" aria-hidden="true">⭐</span>
+            <span><strong id="totalStarsCount">0</strong> Bituin</span>
+          </div>
+          <span class="meta-edition">🎒 JHS &bull; Baitang 7&ndash;10</span>
         </div>
       </div>
     </header>
@@ -263,185 +101,274 @@
       <!-- DASHBOARD VIEW -->
       <section id="dashboardView" class="view-section">
 
-        <!-- MINIMALIST ROYAL BLUE HERO STAGE -->
-        <div class="temple-masthead">
+        <!-- PLAYFUL 2-COLUMN HERO ADVENTURE CARD -->
+        <div class="masthead-folio">
           <div class="masthead-main">
-            <h2>Sinta ang Aklat,<br><em>Sanayan ng Kaisipan.</em></h2>
-            <div class="masthead-rule" aria-hidden="true"></div>
+            <div class="hero-welcome-pill">
+              <span>🚀 Handa ka na bang mag-explore?</span>
+            </div>
+            <h2>Sinta ang Aklat,<br><span>Sanayan ng Kaisipan!</span></h2>
+            <p>Tuklasin ang masiglang mundo ng Filipino! Makinig sa sabayang tinig-basa kasama ang iyong animated na tagapagbasa, pag-aralan ang bawat kabanata, at sagutan ang masayang quiz quest para sa Baitang 7 hanggang 10.</p>
+
+            <div class="hero-feature-chips" aria-label="Mga tampok ng app">
+              <span class="feature-chip chip-audio">🎧 Sabayang Tinig-Basa</span>
+              <span class="feature-chip chip-slides">🎙️ Animated Tagapagbasa</span>
+              <span class="feature-chip chip-quiz">🏆 30-Aytem Quiz Quest</span>
+            </div>
 
             <div class="masthead-downloads" id="appDownloadActions">
               <a href="SintAklat-sanayan.apk" download="SintAklat-sanayan.apk" class="download-app-btn apk-btn" title="I-download ang Android Installer (.apk)">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
                   <line x1="12" y1="18" x2="12.01" y2="18"></line>
                 </svg>
-                <span>I-download ang APK (Android)</span>
+                <span>I-download sa Android (.APK)</span>
               </a>
               <a href="SintAklat-sanayan.exe" download="SintAklat-sanayan.exe" class="download-app-btn exe-btn" title="I-download ang Windows Desktop App (.exe)">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2.5" ry="2.5"></rect>
                   <line x1="8" y1="21" x2="16" y2="21"></line>
                   <line x1="12" y1="17" x2="12" y2="21"></line>
                 </svg>
-                <span>I-download ang EXE (Windows)</span>
+                <span>I-download sa Windows (.EXE)</span>
               </a>
             </div>
           </div>
+
+          <!-- ILLUSTRATED YOUTH STORY-QUEST SCENE -->
+          <div class="masthead-art" aria-hidden="true">
+            <div class="art-scene">
+              <svg viewBox="0 0 280 230" class="hero-svg-illustration" fill="none">
+                <circle cx="145" cy="120" r="88" fill="rgba(255,255,255,0.16)" />
+                <circle cx="145" cy="120" r="68" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="6 6"/>
+
+                <!-- Floating Audio Bubble -->
+                <g class="svg-float-slow">
+                  <rect x="26" y="34" width="66" height="42" rx="14" fill="#10b981" stroke="#1e293b" stroke-width="3"/>
+                  <line x1="42" y1="61" x2="42" y2="49" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="52" y1="64" x2="52" y2="45" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="62" y1="59" x2="62" y2="51" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="72" y1="63" x2="72" y2="47" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Floating Trophy Star Badge -->
+                <g class="svg-float-fast">
+                  <circle cx="232" cy="54" r="26" fill="#fbbf24" stroke="#1e293b" stroke-width="3"/>
+                  <polygon points="232,37 236.5,47 247.5,48.2 239.2,55.5 241.5,66.2 232,60.6 222.5,66.2 224.8,55.5 216.5,48.2 227.5,47" fill="#ffffff" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                </g>
+
+                <!-- Big Tactile 3D Open Storybook -->
+                <g class="svg-book-main">
+                  <path d="M52 178L145 192L238 178L226 98L145 112L64 98L52 178Z" fill="#f43f5e" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M62 168C90 162 120 166 145 178V104C120 92 92 89 68 95L62 168Z" fill="#fffbeb" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round"/>
+                  <path d="M228 168C200 162 170 166 145 178V104C170 92 198 89 222 95L228 168Z" fill="#ffffff" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round"/>
+                  <line x1="80" y1="115" x2="128" y2="120" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="78" y1="130" x2="126" y2="135" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="76" y1="145" x2="118" y2="149" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+                  <rect x="162" y="110" width="44" height="28" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="2.5"/>
+                  <circle cx="175" cy="121" r="4" fill="#fbbf24"/>
+                  <path d="M166 135L178 125L188 133L196 127L202 135" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line x1="162" y1="150" x2="206" y2="146" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Floating Pencil / Pluma -->
+                <g class="svg-float-mid">
+                  <path d="M196 64L154 106L148 124L166 118L208 76L196 64Z" fill="#38bdf8" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M190 70L202 82" stroke="#1e293b" stroke-width="3"/>
+                  <path d="M148 124L154 106L166 118L148 124Z" fill="#fde047" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+                </g>
+
+                <circle cx="52" cy="112" r="5" fill="#fde047"/>
+                <circle cx="248" cy="126" r="6" fill="#34d399"/>
+                <circle cx="112" cy="48" r="4.5" fill="#f472b6"/>
+              </svg>
+            </div>
+          </div>
         </div>
 
-        <!-- CLEAN SECTION HEADER -->
+        <!-- BOOKSHELF SECTION HEADER -->
         <div class="shelf-header">
-          <h3>Pumili ng Aklat at Baitang</h3>
-          <div class="shelf-line"></div>
-          <span class="shelf-instruction">Buksan ang aklat upang magsimula</span>
+          <div class="shelf-title-group">
+            <span class="shelf-ornament" aria-hidden="true">📚</span>
+            <div>
+              <h3>Piliin ang Iyong Baitang at Aklat</h3>
+              <p class="shelf-subtitle">Bawat baitang ay may sariling tagapagbasa, tinig-basa, at 30-aytem na pagsasanay!</p>
+            </div>
+          </div>
+          <span class="shelf-instruction">👆 Pumili ng aklat para magsimula!</span>
         </div>
 
-        <!-- FOUR MINIMALIST SCROLL CARDS -->
+        <!-- 4 COLOR-CODED ADVENTURE BOOK CARDS -->
         <div class="book-shelf-grid">
-          <!-- GRADE 7 SCROLL -->
-          <div class="book-volume scroll-card" data-grade="7" onclick="openGrade('Grade 7')" tabindex="0" role="button" aria-label="Buksan ang Baitang 7">
-            <div class="scroll-roller scroll-roller-top" aria-hidden="true">
-              <span class="roller-finial"></span>
-              <span class="roller-rod"></span>
-              <span class="roller-finial"></span>
+          <!-- GRADE 7 VOLUME (EMERALD MINT) -->
+          <div class="book-volume theme-gr7" data-grade="7" onclick="openGrade('Grade 7')" tabindex="0" role="button" aria-label="Buksan ang Baitang 7">
+            <div class="book-spine">
+              <span class="spine-vol">AKLAT 7</span>
+              <div class="spine-ornament">🌱</div>
+              <span class="spine-code">G7</span>
             </div>
-            <div class="scroll-sheet">
-              <div class="scroll-cap">
-                <span class="volume-badge">Unang Aklat</span>
-                <span class="volume-roman">VII</span>
+            <div class="book-cover">
+              <div class="bookmark-ribbon"></div>
+              <div class="cover-header">
+                <span class="volume-badge">🌱 ANTAS 1</span>
+                <span class="grade-star-pill" id="starsBadgeGr7" title="Mga bituin sa Baitang 7">⭐ 0</span>
               </div>
-              <div class="scroll-content">
-                <div class="cover-titles">
-                  <h2>Baitang 7</h2>
-                  <div class="scroll-rule" aria-hidden="true"></div>
-                  <p class="cover-topic" id="previewTopicGr7">Pangungusap, Bahagi, Ayos, Kayarian, Pandiwa at Pang-ugnay</p>
+              <div class="cover-emblem" aria-hidden="true">
+                <svg viewBox="0 0 56 56" width="46" height="46" fill="none">
+                  <path d="M10 42V18C10 15.8 11.8 14 14 14H24C26.2 14 28 15.8 28 18V44C25 41.5 16 41.5 10 42Z" fill="#a7f3d0" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M46 42V18C46 15.8 44.2 14 42 14H32C29.8 14 28 15.8 28 18V44C31 41.5 40 41.5 46 42Z" fill="#ffffff" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+                  <circle cx="28" cy="8" r="3.5" fill="#fbbf24" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="cover-titles">
+                <h2>Baitang 7</h2>
+                <p class="cover-topic" id="previewTopicGr7">Pangungusap, Bahagi, Ayos, Kayarian, Pandiwa at Pang-ugnay</p>
+                <div class="cover-tags">
+                  <span>🎧 Tinig</span>
+                  <span>🎙️ Nhel</span>
+                  <span>🎯 30 Quiz</span>
                 </div>
               </div>
-              <div class="alcove-plinth">
-                <span>Buksan ang Aklat</span>
+              <div class="cover-footer">
+                <span>Simulan ang Aralin</span>
+                <span class="cover-arrow">→</span>
               </div>
-            </div>
-            <div class="scroll-roller scroll-roller-bottom" aria-hidden="true">
-              <span class="roller-finial"></span>
-              <span class="roller-rod"></span>
-              <span class="roller-finial"></span>
             </div>
           </div>
 
-          <!-- GRADE 8 SCROLL -->
-          <div class="book-volume scroll-card" data-grade="8" onclick="openGrade('Grade 8')" tabindex="0" role="button" aria-label="Buksan ang Baitang 8">
-            <div class="scroll-roller scroll-roller-top" aria-hidden="true">
-              <span class="roller-finial"></span>
-              <span class="roller-rod"></span>
-              <span class="roller-finial"></span>
+          <!-- GRADE 8 VOLUME (SUNNY MANGO / AMBER) -->
+          <div class="book-volume theme-gr8" data-grade="8" onclick="openGrade('Grade 8')" tabindex="0" role="button" aria-label="Buksan ang Baitang 8">
+            <div class="book-spine">
+              <span class="spine-vol">AKLAT 8</span>
+              <div class="spine-ornament">🔥</div>
+              <span class="spine-code">G8</span>
             </div>
-            <div class="scroll-sheet">
-              <div class="scroll-cap">
-                <span class="volume-badge">Ikalawang Aklat</span>
-                <span class="volume-roman">VIII</span>
+            <div class="book-cover">
+              <div class="bookmark-ribbon"></div>
+              <div class="cover-header">
+                <span class="volume-badge">🔥 ANTAS 2</span>
+                <span class="grade-star-pill" id="starsBadgeGr8" title="Mga bituin sa Baitang 8">⭐ 0</span>
               </div>
-              <div class="scroll-content">
-                <div class="cover-titles">
-                  <h2>Baitang 8</h2>
-                  <div class="scroll-rule" aria-hidden="true"></div>
-                  <p class="cover-topic" id="previewTopicGr8">Estruktura ng Pangungusap, Pandiwa at Pang-ugnay</p>
+              <div class="cover-emblem" aria-hidden="true">
+                <svg viewBox="0 0 56 56" width="46" height="46" fill="none">
+                  <rect x="12" y="14" width="26" height="32" rx="5" fill="#fde68a" stroke="currentColor" stroke-width="2.6"/>
+                  <path d="M40 10L22 28L19 38L29 35L47 17L40 10Z" fill="#ffffff" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+                  <line x1="18" y1="22" x2="28" y2="22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="cover-titles">
+                <h2>Baitang 8</h2>
+                <p class="cover-topic" id="previewTopicGr8">Estruktura ng Pangungusap, Pandiwa at Pang-ugnay</p>
+                <div class="cover-tags">
+                  <span>🎧 Tinig</span>
+                  <span>🎙️ Jasmin</span>
+                  <span>🎯 30 Quiz</span>
                 </div>
               </div>
-              <div class="alcove-plinth">
-                <span>Buksan ang Aklat</span>
+              <div class="cover-footer">
+                <span>Simulan ang Aralin</span>
+                <span class="cover-arrow">→</span>
               </div>
-            </div>
-            <div class="scroll-roller scroll-roller-bottom" aria-hidden="true">
-              <span class="roller-finial"></span>
-              <span class="roller-rod"></span>
-              <span class="roller-finial"></span>
             </div>
           </div>
 
-          <!-- GRADE 9 SCROLL -->
-          <div class="book-volume scroll-card" data-grade="9" onclick="openGrade('Grade 9')" tabindex="0" role="button" aria-label="Buksan ang Baitang 9">
-            <div class="scroll-roller scroll-roller-top" aria-hidden="true">
-              <span class="roller-finial"></span>
-              <span class="roller-rod"></span>
-              <span class="roller-finial"></span>
+          <!-- GRADE 9 VOLUME (CORAL ROSE / BERRY) -->
+          <div class="book-volume theme-gr9" data-grade="9" onclick="openGrade('Grade 9')" tabindex="0" role="button" aria-label="Buksan ang Baitang 9">
+            <div class="book-spine">
+              <span class="spine-vol">AKLAT 9</span>
+              <div class="spine-ornament">🌸</div>
+              <span class="spine-code">G9</span>
             </div>
-            <div class="scroll-sheet">
-              <div class="scroll-cap">
-                <span class="volume-badge">Ikatlong Aklat</span>
-                <span class="volume-roman">IX</span>
+            <div class="book-cover">
+              <div class="bookmark-ribbon"></div>
+              <div class="cover-header">
+                <span class="volume-badge">🌸 ANTAS 3</span>
+                <span class="grade-star-pill" id="starsBadgeGr9" title="Mga bituin sa Baitang 9">⭐ 0</span>
               </div>
-              <div class="scroll-content">
-                <div class="cover-titles">
-                  <h2>Baitang 9</h2>
-                  <div class="scroll-rule" aria-hidden="true"></div>
-                  <p class="cover-topic" id="previewTopicGr9">Pagsusuri ng Pangungusap, Pokus at Pang-ugnay</p>
+              <div class="cover-emblem" aria-hidden="true">
+                <svg viewBox="0 0 56 56" width="46" height="46" fill="none">
+                  <circle cx="28" cy="28" r="17" fill="#fecdd3" stroke="currentColor" stroke-width="2.6"/>
+                  <ellipse cx="28" cy="28" rx="8" ry="17" fill="#ffffff" stroke="currentColor" stroke-width="2.4"/>
+                  <path d="M12 28H44" stroke="currentColor" stroke-width="2.4"/>
+                  <path d="M15 19H41" stroke="currentColor" stroke-width="2"/>
+                  <path d="M15 37H41" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="cover-titles">
+                <h2>Baitang 9</h2>
+                <p class="cover-topic" id="previewTopicGr9">Pagsusuri ng Pangungusap, Pokus at Pang-ugnay</p>
+                <div class="cover-tags">
+                  <span>🎧 Tinig</span>
+                  <span>🎙️ Angelica &amp; Lyka</span>
+                  <span>🎯 30 Quiz</span>
                 </div>
               </div>
-              <div class="alcove-plinth">
-                <span>Buksan ang Aklat</span>
+              <div class="cover-footer">
+                <span>Simulan ang Aralin</span>
+                <span class="cover-arrow">→</span>
               </div>
-            </div>
-            <div class="scroll-roller scroll-roller-bottom" aria-hidden="true">
-              <span class="roller-finial"></span>
-              <span class="roller-rod"></span>
-              <span class="roller-finial"></span>
             </div>
           </div>
 
-          <!-- GRADE 10 SCROLL -->
-          <div class="book-volume scroll-card" data-grade="10" onclick="openGrade('Grade 10')" tabindex="0" role="button" aria-label="Buksan ang Baitang 10">
-            <div class="scroll-roller scroll-roller-top" aria-hidden="true">
-              <span class="roller-finial"></span>
-              <span class="roller-rod"></span>
-              <span class="roller-finial"></span>
+          <!-- GRADE 10 VOLUME (COSMIC VIOLET) -->
+          <div class="book-volume theme-gr10" data-grade="10" onclick="openGrade('Grade 10')" tabindex="0" role="button" aria-label="Buksan ang Baitang 10">
+            <div class="book-spine">
+              <span class="spine-vol">AKLAT 10</span>
+              <div class="spine-ornament">🚀</div>
+              <span class="spine-code">G10</span>
             </div>
-            <div class="scroll-sheet">
-              <div class="scroll-cap">
-                <span class="volume-badge">Ikaapat na Aklat</span>
-                <span class="volume-roman">X</span>
+            <div class="book-cover">
+              <div class="bookmark-ribbon"></div>
+              <div class="cover-header">
+                <span class="volume-badge">🚀 ANTAS 4</span>
+                <span class="grade-star-pill" id="starsBadgeGr10" title="Mga bituin sa Baitang 10">⭐ 0</span>
               </div>
-              <div class="scroll-content">
-                <div class="cover-titles">
-                  <h2>Baitang 10</h2>
-                  <div class="scroll-rule" aria-hidden="true"></div>
-                  <p class="cover-topic" id="previewTopicGr10">Masusing Gramatika at Akademikong Pagpapahayag</p>
+              <div class="cover-emblem" aria-hidden="true">
+                <svg viewBox="0 0 56 56" width="46" height="46" fill="none">
+                  <polygon points="28,8 33.4,20.5 47,21.8 36.6,30.7 39.8,44 28,36.8 16.2,44 19.4,30.7 9,21.8 22.6,20.5" fill="#ddd6fe" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+                  <circle cx="28" cy="27" r="5" fill="#fde047" stroke="currentColor" stroke-width="2.2"/>
+                </svg>
+              </div>
+              <div class="cover-titles">
+                <h2>Baitang 10</h2>
+                <p class="cover-topic" id="previewTopicGr10">Masusing Gramatika at Akademikong Pagpapahayag</p>
+                <div class="cover-tags">
+                  <span>🎧 Tinig</span>
+                  <span>🎙️ Kharylle &amp; Hannah</span>
+                  <span>🎯 30 Quiz</span>
                 </div>
               </div>
-              <div class="alcove-plinth">
-                <span>Buksan ang Aklat</span>
+              <div class="cover-footer">
+                <span>Simulan ang Aralin</span>
+                <span class="cover-arrow">→</span>
               </div>
-            </div>
-            <div class="scroll-roller scroll-roller-bottom" aria-hidden="true">
-              <span class="roller-finial"></span>
-              <span class="roller-rod"></span>
-              <span class="roller-finial"></span>
             </div>
           </div>
         </div>
       </section>
 
       <!-- MODULE VIEW -->
-      <section id="moduleView" class="view-section hidden">
-        <!-- CLEAN MODULE NAVIGATION BAR -->
+      <section id="moduleView" class="view-section hidden" data-active-grade="7">
+        <!-- QUEST MODULE NAVIGATION BAR -->
         <div class="nav-bar">
           <div class="nav-left">
             <button class="back-btn" onclick="goBack()" title="Bumalik sa Talaan ng Aklat" aria-label="Bumalik sa Talaan ng Aklat">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
+              <span class="back-icon" aria-hidden="true">←</span>
+              <span>Mga Aklat</span>
             </button>
             <div class="current-grade-wrap">
-              <span class="grade-eyebrow">Bukas na Aklat</span>
+              <span class="grade-eyebrow" id="activeGradeRealm">🌱 ANTAS 1 &bull; BUKAS NA AKLAT</span>
               <h2 id="currentGradeTitle">Baitang 7</h2>
             </div>
           </div>
 
           <div class="tab-group" role="tablist">
             <button class="tab-btn active" onclick="switchTab('aralinPpt', this)" role="tab" aria-selected="true" aria-controls="aralinPptTab">
-              <span>Aralin</span>
+              <span class="tab-emoji" aria-hidden="true">📖</span>
+              <span>Aralin at Tinig</span>
             </button>
             <button class="tab-btn" onclick="switchTab('exercise', this)" role="tab" aria-selected="false" aria-controls="exerciseTab">
+              <span class="tab-emoji" aria-hidden="true">🎯</span>
               <span>Pagsasanay</span>
               <span id="quizCountBadge" class="tab-badge">30</span>
             </button>
@@ -450,15 +377,15 @@
 
         <!-- ARALIN VIEW -->
         <div id="aralinPptTab" class="open-book-spread" role="tabpanel">
-          <!-- MINIMALIST AUDIO BAR -->
+          <!-- TINIG-BASA PODCAST / STUDIO AUDIO BAR -->
           <div class="audio-deck" id="audioDeck">
             <div class="deck-brand">
               <div class="soundwave" id="soundwaveAnim" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span>
               </div>
               <div class="deck-label">
-                <strong>Tinig sa Pagbabasa</strong>
-                <span id="audioStatusText">Pindutin ang alinmang salita upang simulan ang sabayang pagbasa.</span>
+                <strong>🎧 Tinig-Basa Studio</strong>
+                <span id="audioStatusText">Pindutin ang Play o alinmang salita upang simulan ang sabayang pagbasa.</span>
               </div>
             </div>
 
@@ -467,6 +394,7 @@
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                   <polygon points="6,4 20,12 6,20"></polygon>
                 </svg>
+                <span class="btn-label-sm">Play</span>
               </button>
               <button class="deck-btn" onclick="pauseVoice()" title="Itigil Muna" aria-label="Itigil Muna">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
@@ -475,7 +403,7 @@
                 </svg>
               </button>
               <button class="deck-btn" onclick="restartVoice()" title="Ulitin" aria-label="Ulitin">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="1 4 1 10 7 10"></polyline>
                   <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
                 </svg>
@@ -483,7 +411,7 @@
               <div class="deck-divider"></div>
               <div class="volume-controls" aria-label="Lakas ng tinig">
                 <button type="button" class="deck-btn volume-mute-btn" id="muteVoiceBtn" onclick="toggleVoiceMute()" title="I-mute ang Tinig" aria-label="I-mute ang Tinig" aria-pressed="false">
-                  <svg id="volumeIconSvg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg id="volumeIconSvg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                     <path class="vol-wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                     <path class="vol-wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
@@ -502,26 +430,26 @@
 
           <!-- CHAPTER HEADER -->
           <div class="chapter-banner">
-            <div class="chapter-meta" id="aralinChapterMeta">Lektyur at Talakayan</div>
+            <div class="chapter-meta" id="aralinChapterMeta">📖 Lektyur at Talakayan</div>
             <h3 id="aralinTitle"></h3>
           </div>
 
-          <!-- 3-COLUMN READING STUDIO: LEFT TOC | CENTER MANUSCRIPT | RIGHT PIXELATED SPEAKER -->
+          <!-- 3-COLUMN READING STUDIO: LEFT TOC | CENTER STORYBOOK READER | RIGHT PIXEL CHARACTER COMPANION -->
           <div class="aralin-studio-layout">
-            <!-- LEFT: DEDICATED PROCEEDING PARTS OF THE LECTURE (I. - VIII.) -->
+            <!-- LEFT: QUEST CHAPTER / PARTS SIDEBAR -->
             <aside class="lecture-toc-sidebar" aria-label="Mga Bahagi ng Lektyur">
               <div class="toc-sidebar-header">
-                <span class="toc-sidebar-title">Mga Bahagi</span>
+                <span class="toc-sidebar-title">🗺️ Mga Bahagi</span>
                 <span id="lectureTocProgress" class="toc-sidebar-progress">1 / 8</span>
               </div>
               <nav id="lectureTocList" class="lecture-toc-list" aria-label="Talaan ng mga Bahagi"></nav>
             </aside>
 
-            <!-- CENTER: UNIFIED MANUSCRIPT READER -->
+            <!-- CENTER: UNIFIED INTERACTIVE READER -->
             <div class="manuscript-page">
               <div class="page-header-strip">
-                <span>Teksto ng Aralin</span>
-                <span>Pindutin ang salita para bumasa</span>
+                <span>📝 Teksto ng Aralin</span>
+                <span class="tap-hint-pill">👆 I-tap ang salita para marinig</span>
               </div>
               <div class="reading-progress-track" aria-hidden="true">
                 <div id="readingProgressFill" class="reading-progress-fill"></div>
@@ -531,10 +459,10 @@
               </div>
             </div>
 
-            <!-- RIGHT: TALKING PIXELATED SPEAKER STAGE -->
+            <!-- RIGHT: ANIMATED PIXEL-ART SPEAKER COMPANION STAGE -->
             <aside class="speaker-stage-panel" id="speakerStagePanel" aria-label="Tagapagsalita">
               <div class="speaker-stage-header">
-                <span class="speaker-stage-title">Tagapagsalita</span>
+                <span class="speaker-stage-title">🎙️ Tagapagbasa</span>
                 <span id="speakerStatusBadge" class="speaker-status-badge">HANDA</span>
               </div>
               <div class="speaker-identity-col">
@@ -542,33 +470,66 @@
                   <div id="instructorSprite" class="instructor-sprite" role="img" aria-label="Tagapagsalita: NHEL"></div>
                 </div>
                 <div class="speaker-name-card" id="speakerNameCard" aria-live="polite">
-                  <span class="speaker-name-eyebrow">Tagapagbasa</span>
+                  <span class="speaker-name-eyebrow">Kasama sa Aralin</span>
                   <strong id="speakerNameText" class="speaker-name-text">NHEL</strong>
                 </div>
               </div>
-              <div class="speaker-caption-box">
-                <p id="speakerLiveCaption" class="speaker-live-caption">Pindutin ang Play o alinmang salita upang simulan ang sabayang pagbasa.</p>
+              <div class="speaker-body-col">
+                <div class="speaker-caption-box">
+                  <p id="speakerLiveCaption" class="speaker-live-caption">Pindutin ang Play o alinmang salita upang simulan ang sabayang pagbasa.</p>
+                </div>
+                <!-- COMPACT MOBILE THUMB CONTROLS (VISIBLE ON PORTRAIT / MOBILE) -->
+                <div class="speaker-mobile-controls" aria-label="Mabilisang kontrol sa tinig">
+                  <button type="button" class="mob-ctrl-btn mob-play" onclick="playVoice()" title="Patugtugin" aria-label="Patugtugin">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                      <polygon points="6,4 20,12 6,20"></polygon>
+                    </svg>
+                    <span>Play</span>
+                  </button>
+                  <button type="button" class="mob-ctrl-btn mob-pause" onclick="pauseVoice()" title="Itigil Muna" aria-label="Itigil Muna">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="4" width="4" height="16"></rect>
+                      <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                    <span>Pause</span>
+                  </button>
+                  <button type="button" class="mob-ctrl-btn" onclick="restartVoice()" title="Ulitin" aria-label="Ulitin">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="mob-ctrl-btn volume-mute-btn" id="mobileMuteVoiceBtn" onclick="toggleVoiceMute()" title="I-mute ang Tinig" aria-label="I-mute ang Tinig">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path class="vol-wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="mob-ctrl-btn mob-font" onclick="adjustFontSize(-1)" title="Liitan ang titik" aria-label="Liitan ang titik">A&minus;</button>
+                  <button type="button" class="mob-ctrl-btn mob-font" onclick="adjustFontSize(1)" title="Lakihan ang titik" aria-label="Lakihan ang titik">A+</button>
+                </div>
               </div>
             </aside>
           </div>
         </div>
 
-        <!-- SANAYAN / PAGSASANAY TAB -->
+        <!-- SANAYAN / GAMIFIED QUIZ QUEST TAB -->
         <div id="exerciseTab" class="open-book-spread hidden" role="tabpanel">
           <div class="workbook-header">
             <div class="workbook-title-block">
-              <span class="chapter-meta">Pagsusulit at Pagpapatibay</span>
+              <span class="chapter-meta">🎯 Hamon sa Kaalaman</span>
               <h3 id="quizTitleHeading">Sanayan sa Kaalaman</h3>
               <p id="quizSubtitleText">Piliin ang titik ng iyong sagot sa bawat bilang, pagkatapos ay pindutin ang Tapusin ang Pagsasanay sa ibaba upang makita ang kabuuang iskor.</p>
             </div>
 
             <div class="stamp-score-box">
+              <div class="trophy-badge" aria-hidden="true">🏆</div>
               <div class="stamp-inner">
                 <span id="quizScoreLabel" class="stamp-label">Nasagutan</span>
                 <strong id="quizScoreDisplay">0 / 0</strong>
               </div>
               <button class="reset-quiz-btn" onclick="resetCurrentQuiz()">
-                Ulitin
+                ↺ Ulitin
               </button>
             </div>
           </div>
@@ -580,14 +541,14 @@
           <div id="quizFinishBar" class="quiz-finish-bar">
             <div class="quiz-finish-meta">
               <strong id="quizAnsweredCounter">Nasagutan: 0 / 30</strong>
-              <span id="quizFinishHint">Pindutin ang Tapusin ang Pagsasanay upang makita ang iyong kabuuang iskor.</span>
+              <span id="quizFinishHint">Pindutin ang Tapusin ang Pagsasanay upang makita ang iyong kabuuang iskor at makaipon ng ⭐ Bituin!</span>
             </div>
             <div class="quiz-finish-actions">
               <button type="button" id="finishQuizBtn" class="finish-quiz-btn" onclick="finishQuiz()">
-                Tapusin ang Pagsasanay
+                🏁 Tapusin ang Pagsasanay
               </button>
               <button type="button" id="scrollToScoreBtn" class="scroll-score-btn hidden" onclick="scrollToQuizSummary()">
-                Tingnan ang Iskor
+                🏆 Tingnan ang Iskor
               </button>
             </div>
           </div>
@@ -596,7 +557,8 @@
     </main>
 
     <footer class="folio-footer">
-      <p><strong>SintAklat-sanayan</strong> &bull; Filipino Junior High School (Baitang 7&ndash;10)</p>
+      <div class="footer-ornament" aria-hidden="true">⭐ 📚 🎙️ 🏆 ✨</div>
+      <p><strong>SintAklat-sanayan</strong> &bull; Masayang Modyul sa Filipino para sa Junior High School (Baitang 7&ndash;10)</p>
     </footer>
 
   </div>

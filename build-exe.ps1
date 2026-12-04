@@ -9,11 +9,23 @@ foreach ($dir in @($desktopDir, $assetsDir, $wwwAssetsDir)) {
     }
 }
 
-# 1. Generate Unified Royal Blue & Gold Ionic Pillar + Open Book Crest (PNG & ICO)
+# 1. Generate Vibrant JHS Story-Quest App Icon (Open Colorful Book + Golden Star on Indigo Squircle)
 Add-Type -AssemblyName System.Drawing
 
+function New-RoundedRectPath {
+    param([float]$X, [float]$Y, [float]$W, [float]$H, [float]$R)
+    $d = $R * 2.0
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $p.AddArc($X, $Y, $d, $d, 180, 90)
+    $p.AddArc($X + $W - $d, $Y, $d, $d, 270, 90)
+    $p.AddArc($X + $W - $d, $Y + $H - $d, $d, $d, 0, 90)
+    $p.AddArc($X, $Y + $H - $d, $d, $d, 90, 90)
+    $p.CloseFigure()
+    return $p
+}
+
 function New-SintAklatCrestBitmap {
-    param([int]$Size)
+    param([int]$Size, [bool]$TransparentBg = $false)
 
     $bmp = New-Object System.Drawing.Bitmap($Size, $Size)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -24,89 +36,99 @@ function New-SintAklatCrestBitmap {
     $s = $Size / 256.0
     $g.ScaleTransform($s, $s)
 
-    $abyssBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 8, 18, 46))
-    $deepBlueBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 13, 30, 82))
-    $royalBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 20, 43, 110))
-    $darkFluteBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 5, 12, 33))
-    $goldBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 242, 194, 26))
-    $brightGoldBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 255, 232, 117))
-    $goldPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 242, 194, 26), 7)
-    $thinGoldPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 242, 194, 26), 4.5)
-    $whitePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(190, 255, 255, 255), 3.5)
+    $inkColor = [System.Drawing.Color]::FromArgb(255, 30, 41, 59)
+    $indigoStart = [System.Drawing.Color]::FromArgb(255, 79, 70, 229)
+    $violetEnd = [System.Drawing.Color]::FromArgb(255, 124, 58, 237)
+    $skyColor = [System.Drawing.Color]::FromArgb(255, 56, 189, 248)
+    $yellowColor = [System.Drawing.Color]::FromArgb(255, 253, 224, 71)
+    $goldColor = [System.Drawing.Color]::FromArgb(255, 251, 191, 36)
+
+    if (-not $TransparentBg) {
+        # Tactile 3D dark-ink drop shadow + Indigo-Violet rounded squircle
+        $shadowPath = New-RoundedRectPath -X 16 -Y 22 -W 224 -H 220 -R 56
+        $inkBrush = New-Object System.Drawing.SolidBrush($inkColor)
+        $g.FillPath($inkBrush, $shadowPath)
+        $shadowPath.Dispose()
+
+        $bgPath = New-RoundedRectPath -X 16 -Y 14 -W 224 -H 220 -R 56
+        $bgGrad = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+            (New-Object System.Drawing.PointF(16, 14)),
+            (New-Object System.Drawing.PointF(240, 234)),
+            $indigoStart,
+            $violetEnd
+        )
+        $inkPenBg = New-Object System.Drawing.Pen($inkColor, 9)
+        $g.FillPath($bgGrad, $bgPath)
+        $g.DrawPath($inkPenBg, $bgPath)
+        $bgPath.Dispose()
+        $bgGrad.Dispose()
+        $inkPenBg.Dispose()
+        $inkBrush.Dispose()
+    }
+
+    # Left Sky-Blue Book Page
+    $leftPage = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $leftPage.AddLine(48, 184, 48, 86)
+    $leftPage.AddBezier(48, 76, 56, 68, 68, 68, 108, 68)
+    $leftPage.AddBezier(108, 68, 120, 68, 128, 76, 128, 88)
+    $leftPage.AddLine(128, 194, 128, 194)
+    $leftPage.AddBezier(128, 194, 112, 182, 78, 182, 48, 184)
+    $leftPage.CloseFigure()
+
+    # Right Sunny-Yellow Book Page
+    $rightPage = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $rightPage.AddLine(208, 184, 208, 86)
+    $rightPage.AddBezier(208, 76, 200, 68, 188, 68, 148, 68)
+    $rightPage.AddBezier(148, 68, 136, 68, 128, 76, 128, 88)
+    $rightPage.AddLine(128, 194, 128, 194)
+    $rightPage.AddBezier(128, 194, 144, 182, 178, 182, 208, 184)
+    $rightPage.CloseFigure()
+
+    $skyBrush = New-Object System.Drawing.SolidBrush($skyColor)
+    $yellowBrush = New-Object System.Drawing.SolidBrush($yellowColor)
+    $whitePen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 10)
+    $whitePen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
     $whitePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
     $whitePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
 
-    # Outer & Inner Beveled Medallion Rings
-    $g.FillEllipse($abyssBrush, 8, 8, 240, 240)
-    $g.DrawEllipse($goldPen, 12, 12, 232, 232)
-    $g.FillEllipse($royalBrush, 24, 24, 208, 208)
-    $g.DrawEllipse($thinGoldPen, 28, 28, 200, 200)
+    $g.FillPath($skyBrush, $leftPage)
+    $g.DrawPath($whitePen, $leftPage)
+    $g.FillPath($yellowBrush, $rightPage)
+    $g.DrawPath($whitePen, $rightPage)
 
-    # Lower Fluted Ionic Pillar Shaft & Stepped Base
-    $g.FillRectangle($royalBrush, 92, 166, 72, 48)
-    $g.DrawRectangle($thinGoldPen, 92, 166, 72, 48)
-    $g.FillRectangle($darkFluteBrush, 102, 174, 12, 36)
-    $g.FillRectangle($darkFluteBrush, 122, 174, 12, 36)
-    $g.FillRectangle($darkFluteBrush, 142, 174, 12, 36)
+    # White Base Shelf Line
+    $basePen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 13)
+    $basePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $basePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $g.DrawLine($basePen, 38, 204, 218, 204)
 
-    $g.FillRectangle($deepBlueBrush, 76, 214, 104, 14)
-    $g.DrawRectangle($thinGoldPen, 76, 214, 104, 14)
+    # Golden 5-Point Star Above Book
+    $starPts = New-Object 'System.Drawing.PointF[]' 10
+    $cx = 128.0; $cy = 48.0; $rOut = 28.0; $rIn = 12.5
+    for ($i = 0; $i -lt 10; $i++) {
+        $ang = (-90.0 + $i * 36.0) * [Math]::PI / 180.0
+        $rad = if ($i % 2 -eq 0) { $rOut } else { $rIn }
+        $starPts[$i] = New-Object System.Drawing.PointF(($cx + [float]([Math]::Cos($ang) * $rad)), ($cy + [float]([Math]::Sin($ang) * $rad)))
+    }
+    $goldBrush = New-Object System.Drawing.SolidBrush($goldColor)
+    $starPen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 5.5)
+    $starPen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+    $g.FillPolygon($goldBrush, $starPts)
+    $g.DrawPolygon($starPen, $starPts)
 
-    # Twin Ionic Volute Capital
-    $g.FillRectangle($deepBlueBrush, 72, 146, 112, 22)
-    $g.DrawRectangle($thinGoldPen, 72, 146, 112, 22)
-
-    $g.FillEllipse($abyssBrush, 54, 138, 38, 38)
-    $g.DrawEllipse($goldPen, 54, 138, 38, 38)
-    $g.FillEllipse($brightGoldBrush, 68, 152, 10, 10)
-
-    $g.FillEllipse($abyssBrush, 164, 138, 38, 38)
-    $g.DrawEllipse($goldPen, 164, 138, 38, 38)
-    $g.FillEllipse($brightGoldBrush, 178, 152, 10, 10)
-
-    # Open Book / Scroll Above Ionic Capital
-    $bookPath = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $bookPath.AddBezier(56, 80, 80, 70, 108, 74, 128, 86)
-    $bookPath.AddBezier(128, 86, 148, 74, 176, 70, 200, 80)
-    $bookPath.AddLine(200, 80, 200, 140)
-    $bookPath.AddBezier(200, 140, 176, 130, 148, 134, 128, 146)
-    $bookPath.AddBezier(128, 146, 108, 134, 80, 130, 56, 140)
-    $bookPath.CloseFigure()
-    $g.FillPath($royalBrush, $bookPath)
-    $g.DrawPath($goldPen, $bookPath)
-    $g.DrawLine($goldPen, 128, 86, 128, 146)
-
-    # Crisp Book Text Lines
-    $g.DrawLine($whitePen, 72, 96, 114, 100)
-    $g.DrawLine($whitePen, 72, 114, 114, 118)
-    $g.DrawLine($whitePen, 184, 96, 142, 100)
-    $g.DrawLine($whitePen, 184, 114, 142, 118)
-
-    # Torch Flame of Wisdom at Top
-    $flamePath = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $flamePath.AddBezier(128, 28, 142, 44, 145, 58, 136, 68)
-    $flamePath.AddBezier(136, 68, 131, 74, 125, 74, 120, 68)
-    $flamePath.AddBezier(120, 68, 111, 58, 114, 44, 128, 28)
-    $flamePath.CloseFigure()
-    $g.FillPath($goldBrush, $flamePath)
-    $g.FillEllipse($brightGoldBrush, 123, 52, 10, 14)
-
-    $bookPath.Dispose()
-    $flamePath.Dispose()
-    $abyssBrush.Dispose()
-    $deepBlueBrush.Dispose()
-    $royalBrush.Dispose()
-    $darkFluteBrush.Dispose()
-    $goldBrush.Dispose()
-    $brightGoldBrush.Dispose()
-    $goldPen.Dispose()
-    $thinGoldPen.Dispose()
+    $leftPage.Dispose()
+    $rightPage.Dispose()
+    $skyBrush.Dispose()
+    $yellowBrush.Dispose()
     $whitePen.Dispose()
+    $basePen.Dispose()
+    $goldBrush.Dispose()
+    $starPen.Dispose()
     $g.Dispose()
     return $bmp
 }
 
-# Save 512x512 icon.png and 64x64 favicon.png to assets/, www/assets/, and electron/assets/
+# Save 512x512 icon.png and 64x64 favicon.png to assets/, www/assets/, root, and electron/assets/
 $icon512 = New-SintAklatCrestBitmap -Size 512
 $icon512.Save((Join-Path $assetsDir "icon.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 $icon512.Save((Join-Path $wwwAssetsDir "icon.png"), [System.Drawing.Imaging.ImageFormat]::Png)
@@ -139,15 +161,15 @@ foreach ($density in $mipmapSizes.Keys) {
         $launcherBmp.Save((Join-Path $targetDir "ic_launcher_round.png"), [System.Drawing.Imaging.ImageFormat]::Png)
         $launcherBmp.Dispose()
 
-        # Adaptive foreground with safe 14% margin on each side (~72% inner crest)
+        # Adaptive foreground with safe margin (~68% inner book+star mark on transparent background)
         $fgBmp = New-Object System.Drawing.Bitmap($px, $px)
         $fgG = [System.Drawing.Graphics]::FromImage($fgBmp)
         $fgG.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
         $fgG.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
         $fgG.Clear([System.Drawing.Color]::Transparent)
-        $innerPx = [int][Math]::Round($px * 0.72)
+        $innerPx = [int][Math]::Round($px * 0.68)
         $offset = [int][Math]::Round(($px - $innerPx) / 2.0)
-        $innerCrest = New-SintAklatCrestBitmap -Size $innerPx
+        $innerCrest = New-SintAklatCrestBitmap -Size $innerPx -TransparentBg $true
         $fgG.DrawImage($innerCrest, $offset, $offset, $innerPx, $innerPx)
         $innerCrest.Dispose()
         $fgG.Dispose()
@@ -194,17 +216,19 @@ if (Test-Path $favCacheDir) {
     Remove-Item -Path (Join-Path $favCacheDir "Favicons*") -Force -ErrorAction SilentlyContinue
 }
 
-# 2. Compile SintAklat-sanayan.exe using csc.exe
+# 2. Compile SintAklat-sanayan.exe via TEMP staging (avoids Windows Desktop Controlled Folder lock on csc.exe)
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $outExe = Join-Path $root "SintAklat-sanayan.exe"
+$tempExe = Join-Path $env:TEMP ("SintAklat-sanayan-" + [guid]::NewGuid().ToString("N") + ".exe")
 $csFile = Join-Path $desktopDir "Program.cs"
 
 $iconAsset = Join-Path $assetsDir "icon.png"
+$spriteAsset = Join-Path $assetsDir "characters_sprite.png"
 
 $argsList = @(
     "/target:winexe",
     "/optimize+",
-    "/out:$outExe",
+    "/out:$tempExe",
     "/win32icon:$icoPath",
     "/resource:`"$(Join-Path $root 'index.html')`",index.html",
     "/resource:`"$(Join-Path $root 'css\style.css')`",style.css",
@@ -212,12 +236,15 @@ $argsList = @(
     "/resource:`"$(Join-Path $root 'js\modules_data.js')`",modules_data.js",
     "/resource:`"$(Join-Path $assetsDir 'favicon.png')`",favicon.png",
     "/resource:`"$iconAsset`",icon.png",
+    "/resource:`"$spriteAsset`",characters_sprite.png",
     "`"$csFile`""
 )
 
 & $csc $argsList
 
-if ($LASTEXITCODE -eq 0 -and (Test-Path $outExe)) {
+if ($LASTEXITCODE -eq 0 -and (Test-Path $tempExe)) {
+    Copy-Item -Path $tempExe -Destination $outExe -Force
+    Remove-Item -Path $tempExe -Force -ErrorAction SilentlyContinue
     $sizeKB = [math]::Round((Get-Item $outExe).Length / 1KB, 1)
     Write-Host "Successfully built SintAklat-sanayan.exe ($sizeKB KB)" -ForegroundColor Green
 } else {

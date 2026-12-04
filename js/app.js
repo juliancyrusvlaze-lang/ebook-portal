@@ -8,6 +8,42 @@ let isUsingSimulation = false;
 let currentLectureSections = [];
 let activeLectureSecIndex = 0;
 let suppressScrollSpyUntil = 0;
+let userManualPaneScrollUntil = 0;
+
+function scrollWordInsidePaneOnly(wordEl) {
+  if (!wordEl || Date.now() < userManualPaneScrollUntil) return;
+  const pane = document.getElementById("lecturePaneScroll");
+  if (!pane) return;
+  const paneRect = pane.getBoundingClientRect();
+  const wordRect = wordEl.getBoundingClientRect();
+  const topMargin = 44;
+  const bottomMargin = 64;
+  if (wordRect.top < paneRect.top + topMargin) {
+    const targetTop = pane.scrollTop + (wordRect.top - paneRect.top) - topMargin;
+    pane.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  } else if (wordRect.bottom > paneRect.bottom - bottomMargin) {
+    const targetTop = pane.scrollTop + (wordRect.bottom - paneRect.bottom) + bottomMargin + 28;
+    pane.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  }
+}
+
+function scrollTocItemInsideListOnly(itemEl) {
+  if (!itemEl) return;
+  const listEl = document.getElementById("lectureTocList");
+  if (!listEl) return;
+  const listRect = listEl.getBoundingClientRect();
+  const itemRect = itemEl.getBoundingClientRect();
+  if (listEl.scrollWidth > listEl.clientWidth + 4) {
+    const targetLeft = listEl.scrollLeft + (itemRect.left - listRect.left) - 16;
+    listEl.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  }
+  if (listEl.scrollHeight > listEl.clientHeight + 4) {
+    if (itemRect.top < listRect.top + 8 || itemRect.bottom > listRect.bottom - 8) {
+      const targetTop = listEl.scrollTop + (itemRect.top - listRect.top) - 12;
+      listEl.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    }
+  }
+}
 
 // Multi-clip Karaoke VO player state (enabled automatically when audioClips exist, e.g. Grade 8)
 let currentAudioClips = [];
@@ -28,6 +64,80 @@ let isInBreathPause = false;
 
 const STORAGE_KEY = "sintaklat_progress_v3";
 const AUDIO_PREFS_KEY = "sintaklat_audio_prefs_v1";
+const EXPLORE_STARS_KEY = "sintaklat_explore_stars_v1";
+const REMOTE_AUDIO_BASE = "https://juliancyrusvlaze-lang.github.io/ebook-portal/";
+let useRemoteAudioFallback = false;
+
+function resolveClipAudioUrl(rawSrc) {
+  if (!rawSrc) return "";
+  if (/^https?:\/\//i.test(rawSrc)) return rawSrc;
+  return useRemoteAudioFallback ? (REMOTE_AUDIO_BASE + rawSrc.replace(/^\/+/, "")) : rawSrc;
+}
+
+const GRADE_QUEST_META = {
+  "Grade 7": { num: "7", starBadgeId: "starsBadgeGr7", realm: "🌱 ANTAS 1 • PANITIKAN AT GRAMATIKA" },
+  "Grade 8": { num: "8", starBadgeId: "starsBadgeGr8", realm: "🔥 ANTAS 2 • ESTRUKTURA AT PANDIWA" },
+  "Grade 9": { num: "9", starBadgeId: "starsBadgeGr9", realm: "🌸 ANTAS 3 • PAGSUSURI AT POKUS" },
+  "Grade 10": { num: "10", starBadgeId: "starsBadgeGr10", realm: "🚀 ANTAS 4 • MASUSING GRAMATIKA" }
+};
+
+function loadExploreStars() {
+  try {
+    const raw = localStorage.getItem(EXPLORE_STARS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function awardExploreStar(gradeName, key) {
+  try {
+    const store = loadExploreStars();
+    if (!store[gradeName]) store[gradeName] = {};
+    if (!store[gradeName][key]) {
+      store[gradeName][key] = true;
+      localStorage.setItem(EXPLORE_STARS_KEY, JSON.stringify(store));
+      refreshStarCounters(true);
+    }
+  } catch (e) {}
+}
+
+function refreshStarCounters(animateBump = false) {
+  const exploreStore = loadExploreStars();
+  let totalStars = 0;
+
+  Object.keys(GRADE_QUEST_META).forEach(grade => {
+    let gradeStars = exploreStore[grade] ? Object.keys(exploreStore[grade]).length : 0;
+    const gradeObj = modulesData[grade];
+    const quizSections = (gradeObj && Array.isArray(gradeObj.quizSections)) ? gradeObj.quizSections : [];
+    const quizState = getGradeQuizState(grade);
+    if (quizState.finished && quizSections.length > 0) {
+      const res = computeQuizResults(quizSections, quizState.selections);
+      gradeStars += res.totalCorrect;
+    }
+    totalStars += gradeStars;
+
+    const badgeEl = document.getElementById(GRADE_QUEST_META[grade].starBadgeId);
+    if (badgeEl) {
+      badgeEl.textContent = `⭐ ${gradeStars}`;
+    }
+  });
+
+  const totalEl = document.getElementById("totalStarsCount");
+  if (totalEl) {
+    totalEl.textContent = String(totalStars);
+  }
+
+  if (animateBump) {
+    const pill = document.querySelector(".star-xp-pill");
+    if (pill) {
+      pill.classList.remove("bump");
+      void pill.offsetWidth;
+      pill.classList.add("bump");
+      setTimeout(() => pill.classList.remove("bump"), 320);
+    }
+  }
+}
 
 const lectureAudio = new Audio();
 const preloadAudio = new Audio();
@@ -97,7 +207,8 @@ function initAudioProcessingChain() {
   if (webAudioState.initialized || webAudioState.failed) return;
   // On file:// (Electron / local filesystem), Chromium taints/silences MediaElementAudioSourceNode;
   // all .mp3 assets are already 2-pass EBU R128 loudnorm-equalized for offline parity.
-  if (typeof window === "undefined" || window.location.protocol === "file:") {
+  const isCapNative = typeof window !== "undefined" && window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform();
+  if (typeof window === "undefined" || window.location.protocol === "file:" || isCapNative) {
     webAudioState.failed = true;
     applyAudioGain();
     return;
@@ -169,6 +280,7 @@ function updateVolumeUI() {
   const slider = document.getElementById("voiceVolumeSlider");
   const pctEl = document.getElementById("voiceVolumePct");
   const muteBtn = document.getElementById("muteVoiceBtn");
+  const mobMuteBtn = document.getElementById("mobileMuteVoiceBtn");
   const pct = Math.round(audioPrefs.volume * 100);
   const displayPct = audioPrefs.muted ? 0 : pct;
 
@@ -178,13 +290,14 @@ function updateVolumeUI() {
   if (pctEl) {
     pctEl.textContent = `${displayPct}%`;
   }
-  if (muteBtn) {
-    const isEffectivelyMuted = audioPrefs.muted || pct === 0;
-    muteBtn.classList.toggle("is-muted", isEffectivelyMuted);
-    muteBtn.setAttribute("aria-pressed", String(isEffectivelyMuted));
-    muteBtn.title = isEffectivelyMuted ? "Ibalik ang Tinig" : "I-mute ang Tinig";
-    muteBtn.setAttribute("aria-label", isEffectivelyMuted ? "Ibalik ang Tinig" : "I-mute ang Tinig");
-  }
+  const isEffectivelyMuted = audioPrefs.muted || pct === 0;
+  [muteBtn, mobMuteBtn].forEach(btn => {
+    if (!btn) return;
+    btn.classList.toggle("is-muted", isEffectivelyMuted);
+    btn.setAttribute("aria-pressed", String(isEffectivelyMuted));
+    btn.title = isEffectivelyMuted ? "Ibalik ang Tinig" : "I-mute ang Tinig";
+    btn.setAttribute("aria-label", isEffectivelyMuted ? "Ibalik ang Tinig" : "I-mute ang Tinig");
+  });
 }
 
 function setGlobalVolume(pctValue) {
@@ -283,6 +396,7 @@ function refreshDashboardCards() {
       topicEl.textContent = gradeObj.summaryTitle || "";
     }
   });
+  refreshStarCounters(false);
 }
 
 // Initialize Dashboard previews and Splash Loader on load
@@ -294,6 +408,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const lectureScrollPane = document.getElementById("lecturePaneScroll");
   if (lectureScrollPane) {
     lectureScrollPane.addEventListener("scroll", syncLectureTocByScroll, { passive: true });
+    const markManualScroll = () => { userManualPaneScrollUntil = Date.now() + 1400; };
+    lectureScrollPane.addEventListener("wheel", markManualScroll, { passive: true });
+    lectureScrollPane.addEventListener("touchmove", markManualScroll, { passive: true });
   }
 
   // Hide app download buttons when already running inside installed Android APK or standalone EXE
@@ -382,10 +499,21 @@ function setSoundwavePlaying(isPlaying) {
 
 function openGrade(gradeName) {
   currentGrade = gradeName;
+  const moduleView = document.getElementById("moduleView");
+  const meta = GRADE_QUEST_META[gradeName] || GRADE_QUEST_META["Grade 7"];
+  if (moduleView) {
+    moduleView.setAttribute("data-active-grade", meta.num);
+  }
+  const realmEl = document.getElementById("activeGradeRealm");
+  if (realmEl) {
+    realmEl.textContent = meta.realm;
+  }
 
   document.getElementById("dashboardView").classList.add("hidden");
   document.getElementById("moduleView").classList.remove("hidden");
   document.getElementById("currentGradeTitle").textContent = formatGradeLabel(gradeName);
+
+  awardExploreStar(gradeName, "opened_book");
 
   // Reset to first tab
   const firstTabBtn = document.querySelector(".tab-group .tab-btn");
@@ -411,6 +539,7 @@ function resetCurrentQuiz() {
   const progress = loadSavedProgress();
   delete progress[currentGrade];
   saveProgress(progress);
+  refreshStarCounters(false);
   loadExercises();
   const exTab = document.getElementById("exerciseTab");
   if (exTab) {
@@ -645,7 +774,7 @@ function setActiveLectureToc(secIdx, scrollIntoTocView = false) {
     item.classList.toggle("active", isActive);
     item.classList.toggle("passed", itemIdx < clamped);
     if (isActive && scrollIntoTocView) {
-      item.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      scrollTocItemInsideListOnly(item);
     }
   });
 }
@@ -855,10 +984,11 @@ function loadAralin() {
 
     try {
       lectureAudio.preload = "auto";
-      lectureAudio.src = currentAudioClips[0].src;
-      activeLoadedClipSrc = currentAudioClips[0].src;
+      const firstUrl = resolveClipAudioUrl(currentAudioClips[0].src);
+      lectureAudio.src = firstUrl;
+      activeLoadedClipSrc = firstUrl;
       if (currentAudioClips[1]) {
-        preloadAudio.src = currentAudioClips[1].src;
+        preloadAudio.src = resolveClipAudioUrl(currentAudioClips[1].src);
       }
     } catch (e) {}
   } else if (data && data.audioSrc) {
@@ -1291,9 +1421,7 @@ function updateKaraokeAtTime(clipIdx, curTime) {
 
   if (activeWordEl && activeWordEl !== lastActiveWordEl) {
     lastActiveWordEl = activeWordEl;
-    if (typeof activeWordEl.scrollIntoView === "function") {
-      activeWordEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    scrollWordInsidePaneOnly(activeWordEl);
     updateSpeakerCaptionFromWord(activeWordEl);
   } else if (!activeWordEl) {
     lastActiveWordEl = null;
@@ -1331,6 +1459,7 @@ function updateKaraokeAtTime(clipIdx, curTime) {
 
 function playClipAt(clipIdx, seekTime = 0) {
   if (!isClipAudioMode || !currentAudioClips[clipIdx]) return;
+  userManualPaneScrollUntil = 0;
   clearClipPauseTimer();
   ensureAudioContextReady();
   isUsingSimulation = false;
@@ -1346,12 +1475,13 @@ function playClipAt(clipIdx, seekTime = 0) {
   pendingClipSeekTime = null;
 
   const clip = currentAudioClips[clipIdx];
+  const targetClipUrl = resolveClipAudioUrl(clip.src);
   const maxSeek = clip.duration > 0.05 ? clip.duration - 0.05 : 0;
   const safeSeek = Math.max(0, Math.min(seekTime || 0, maxSeek));
 
   if (currentAudioClips[clipIdx + 1]) {
     try {
-      preloadAudio.src = currentAudioClips[clipIdx + 1].src;
+      preloadAudio.src = resolveClipAudioUrl(currentAudioClips[clipIdx + 1].src);
     } catch (e) {}
   }
 
@@ -1388,6 +1518,12 @@ function playClipAt(clipIdx, seekTime = 0) {
     if (playPromise && typeof playPromise.then === "function") {
       playPromise.then(onPlaying).catch(err => {
         if (reqId !== playbackRequestId) return;
+        if (!useRemoteAudioFallback && !/^https?:\/\//i.test(clip.src)) {
+          useRemoteAudioFallback = true;
+          activeLoadedClipSrc = "";
+          playClipAt(clipIdx, safeSeek);
+          return;
+        }
         console.warn("[Karaoke] Audio playback fallback:", err);
         const gStart = (clipGlobalOffsets[clipIdx] || 0) + safeSeek;
         startSimulatedPlayback(gStart);
@@ -1397,10 +1533,10 @@ function playClipAt(clipIdx, seekTime = 0) {
     }
   };
 
-  const needNewSrc = activeLoadedClipSrc !== clip.src || lectureAudio.getAttribute("src") !== clip.src;
+  const needNewSrc = activeLoadedClipSrc !== targetClipUrl || lectureAudio.getAttribute("src") !== targetClipUrl;
   if (needNewSrc) {
-    activeLoadedClipSrc = clip.src;
-    lectureAudio.src = clip.src;
+    activeLoadedClipSrc = targetClipUrl;
+    lectureAudio.src = targetClipUrl;
     try {
       lectureAudio.load();
     } catch (e) {}
@@ -1423,6 +1559,12 @@ function playClipAt(clipIdx, seekTime = 0) {
         handled = true;
         cleanup();
         if (reqId !== playbackRequestId) return;
+        if (!useRemoteAudioFallback && !/^https?:\/\//i.test(clip.src)) {
+          useRemoteAudioFallback = true;
+          activeLoadedClipSrc = "";
+          playClipAt(clipIdx, safeSeek);
+          return;
+        }
         const gStart = (clipGlobalOffsets[clipIdx] || 0) + safeSeek;
         startSimulatedPlayback(gStart);
       };
@@ -1437,6 +1579,7 @@ function playClipAt(clipIdx, seekTime = 0) {
 }
 
 function seekAndPlay(targetTime) {
+  userManualPaneScrollUntil = 0;
   clearClipPauseTimer();
   ensureAudioContextReady();
   clearLectureHighlights();
@@ -1484,7 +1627,9 @@ function seekAndPlay(targetTime) {
 }
 
 function playVoice() {
+  userManualPaneScrollUntil = 0;
   ensureAudioContextReady();
+  awardExploreStar(currentGrade, "played_voice");
   const statusText = document.getElementById("audioStatusText");
   if (isClipAudioMode && currentAudioClips.length > 0) {
     if (isInBreathPause) {
@@ -1498,10 +1643,11 @@ function playVoice() {
     }
     const targetIdx = (currentClipIndex >= 0 && currentClipIndex < currentAudioClips.length) ? currentClipIndex : 0;
     const clip = currentAudioClips[targetIdx];
+    const resolvedClipUrl = resolveClipAudioUrl(clip.src);
     if (
       pendingClipSeekTime === null &&
-      activeLoadedClipSrc === clip.src &&
-      lectureAudio.getAttribute("src") === clip.src &&
+      activeLoadedClipSrc === resolvedClipUrl &&
+      lectureAudio.getAttribute("src") === resolvedClipUrl &&
       !lectureAudio.ended
     ) {
       const reqId = ++playbackRequestId;
@@ -1701,9 +1847,7 @@ function highlightAtTime(curTime) {
         document.querySelectorAll(".voice-word.active-word").forEach(w => w.classList.remove("active-word"));
         span.classList.add("active-word");
         span.classList.remove("spoken-word");
-        if (typeof span.scrollIntoView === "function") {
-          span.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+        scrollWordInsidePaneOnly(span);
         updateSpeakerCaptionFromWord(span);
       }
     } else {
@@ -2060,6 +2204,7 @@ function finishQuiz() {
   saveGradeQuizState(currentGrade, state);
 
   const results = computeQuizResults(quizSections, state.selections);
+  refreshStarCounters(results.totalCorrect > 0);
   loadExercises();
 
   playQuizFeedbackChime(results.pct >= 75);
@@ -2244,13 +2389,13 @@ function loadExercises() {
         const correctLetter = letters[q.answerIndex] || (q.answerIndex + 1);
         const correctText = (q.options && q.options[q.answerIndex]) ? q.options[q.answerIndex] : "";
         if (chosenIdx === q.answerIndex) {
-          msg.textContent = "[ TAMA • MAHUSAY ] Nakuha mo ang wastong kasagutan!";
+          msg.textContent = "🎉 Tama! Mahusay — nakuha mo ang wastong sagot! (+1 ⭐)";
           msg.classList.add("show-correct");
         } else if (chosenIdx !== null) {
-          msg.textContent = `[ MALI ] Ang tamang sagot ay ${correctLetter}. ${correctText}`;
+          msg.textContent = `💡 Ang tamang sagot ay ${correctLetter}. ${correctText}`;
           msg.classList.add("show-wrong");
         } else {
-          msg.textContent = `[ WALANG SAGOT ] Ang tamang sagot ay ${correctLetter}. ${correctText}`;
+          msg.textContent = `📝 Walang napiling sagot — ang tamang sagot ay ${correctLetter}. ${correctText}`;
           msg.classList.add("show-wrong");
         }
       }

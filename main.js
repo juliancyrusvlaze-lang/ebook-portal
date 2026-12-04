@@ -10,7 +10,7 @@ function createWindow() {
     title: "SintAklat-sanayan",
     icon: path.join(__dirname, 'desktop', 'app.ico'),
     autoHideMenuBar: true,
-    backgroundColor: '#071942',
+    backgroundColor: '#fffbf2',
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true

@@ -39,6 +39,7 @@ namespace SintAklatSanayan
                     ExtractEmbeddedResource("modules_data.js", Path.Combine(appDataDir, "js", "modules_data.js"));
                     ExtractEmbeddedResource("favicon.png", Path.Combine(appDataDir, "assets", "favicon.png"));
                     ExtractEmbeddedResource("icon.png", Path.Combine(appDataDir, "assets", "icon.png"));
+                    ExtractEmbeddedResource("characters_sprite.png", Path.Combine(appDataDir, "assets", "characters_sprite.png"));
 
                     targetIndex = Path.Combine(appDataDir, "index.html");
                 }
