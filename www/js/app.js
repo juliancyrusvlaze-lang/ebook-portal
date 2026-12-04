@@ -2267,8 +2267,8 @@ function loadExercises() {
 // Sprite sheet layout: assets/characters_sprite.png (9 cols x 6 rows)
 //   Row 0: NHEL (Grade 7 All Units)
 //   Row 1: JASMIN (Grade 8 All Units)
-//   Row 2: LYKA (Grade 9 Units I–VI)
-//   Row 3: ANGELICA (Grade 9 Units VII–VIII)
+//   Row 2: LYKA (Grade 9 Units VII–VIII)
+//   Row 3: ANGELICA (Grade 9 Units I–VI)
 //   Row 4: KHARYLLE (Grade 10 Units I–IV)
 //   Row 5: HANNAH (Grade 10 Units V–VIII)
 // Frames per row (0..8):
@@ -2333,7 +2333,7 @@ function getAssignedCharacter(gradeName, secIndex) {
   if (gradeName === "Grade 7") return CHARACTER_PROFILES[0]; // NHEL
   if (gradeName === "Grade 8") return CHARACTER_PROFILES[1]; // JASMIN
   if (gradeName === "Grade 9") {
-    return unitNum >= 7 ? CHARACTER_PROFILES[3] : CHARACTER_PROFILES[2]; // VII-VIII: ANGELICA, I-VI: LYKA
+    return unitNum >= 7 ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3]; // VII-VIII: LYKA, I-VI: ANGELICA
   }
   if (gradeName === "Grade 10") {
     return unitNum >= 5 ? CHARACTER_PROFILES[5] : CHARACTER_PROFILES[4]; // V-VIII: HANNAH, I-IV: KHARYLLE
