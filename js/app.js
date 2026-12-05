@@ -1,6 +1,6 @@
 let currentGrade = "Grade 7";
 let currentSlideIndex = 0;
-let lectureFontSize = 1.0; // rem
+let lectureFontSize = 0.96; // rem
 let simTimer = null;
 let simCurrentTime = 0;
 let simMaxTime = 0;
@@ -241,6 +241,74 @@ function playQuizFeedbackChime(isPassing) {
       osc.start(now + idx * 0.11);
       osc.stop(now + idx * 0.11 + 0.3);
     });
+  } catch (e) {}
+}
+
+let sfxAudioCtx = null;
+let pageFlipNoiseBuffer = null;
+
+// Soft offline paper-swish SFX synthesized with Web Audio API (zero external assets)
+function playPageFlipSound(isForward = true) {
+  if (audioPrefs.muted || getEffectiveAudioGain() <= 0) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    if (!sfxAudioCtx) {
+      sfxAudioCtx = webAudioState.ctx || new AudioCtx();
+    }
+    const ctx = sfxAudioCtx;
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+
+    const duration = 0.45;
+    if (!pageFlipNoiseBuffer || pageFlipNoiseBuffer.sampleRate !== ctx.sampleRate) {
+      const frameCount = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, frameCount, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0;
+      let b1 = 0;
+      let b2 = 0;
+      for (let i = 0; i < frameCount; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        data[i] = (b0 + b1 + b2 + white * 0.32) * 0.45;
+      }
+      pageFlipNoiseBuffer = buffer;
+    }
+
+    const now = ctx.currentTime;
+    const source = ctx.createBufferSource();
+    source.buffer = pageFlipNoiseBuffer;
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.setValueAtTime(480, now);
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.setValueAtTime(1.05, now);
+    bp.frequency.setValueAtTime(isForward ? 950 : 1150, now);
+    bp.frequency.exponentialRampToValueAtTime(isForward ? 2350 : 2100, now + 0.14);
+    bp.frequency.exponentialRampToValueAtTime(isForward ? 1150 : 900, now + 0.38);
+
+    const gain = ctx.createGain();
+    const peakGain = Math.min(0.2, Math.max(0.015, getEffectiveAudioGain() * 0.15));
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(peakGain * 0.65, now + 0.16);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.40);
+
+    source.connect(hp);
+    hp.connect(bp);
+    bp.connect(gain);
+    gain.connect(ctx.destination);
+
+    source.start(now);
+    source.stop(now + duration);
   } catch (e) {}
 }
 
@@ -1065,27 +1133,27 @@ function isPageIndexVisible(pageIdx) {
 
 function estimateBlockWeight(block) {
   const len = s => String(s || "").length;
-  if (!block) return 36;
-  if (block.type === "romanHeading") return 56 + Math.ceil(len(block.text) / 36) * 24;
-  if (block.type === "subheading") return 32 + Math.ceil(len(block.text) / 40) * 22;
-  if (block.type === "listLabel") return 24 + Math.ceil(len(block.text) / 44) * 20;
-  if (block.type === "paragraph") return 20 + Math.ceil(len(block.text) / 46) * 23;
-  if (block.type === "note") return 36 + Math.ceil(len(block.text) / 42) * 23;
+  if (!block) return 34;
+  if (block.type === "romanHeading") return 50 + Math.ceil(len(block.text) / 30) * 24;
+  if (block.type === "subheading") return 30 + Math.ceil(len(block.text) / 34) * 22;
+  if (block.type === "listLabel") return 22 + Math.ceil(len(block.text) / 38) * 20;
+  if (block.type === "paragraph") return 20 + Math.ceil(len(block.text) / 38) * 24;
+  if (block.type === "note") return 34 + Math.ceil(len(block.text) / 36) * 24;
   if (block.type === "numberedList" || block.type === "bulletList") {
-    return 26 + (block.items || []).reduce((acc, it) => {
+    return 24 + (block.items || []).reduce((acc, it) => {
       const txt = typeof it === "string" ? it : (it && it.text ? it.text : "");
-      return acc + 10 + Math.ceil(len(txt) / 42) * 23;
+      return acc + 10 + Math.ceil(len(txt) / 34) * 24;
     }, 0);
   }
   if (block.type === "table") {
     const headH = (Array.isArray(block.headers) && block.headers.length > 0) ? 30 : 0;
     const rowsH = (block.rows || []).reduce((acc, r) => {
       const maxLen = Math.max(1, ...r.map(len));
-      return acc + 20 + Math.ceil(maxLen / 22) * 20;
+      return acc + 20 + Math.ceil(maxLen / 20) * 20;
     }, 0);
-    return 44 + headH + rowsH;
+    return 42 + headH + rowsH;
   }
-  return 36;
+  return 34;
 }
 
 function paginateLectureBlocks(blocksData, blockElsByIdx) {
@@ -1094,7 +1162,7 @@ function paginateLectureBlocks(blocksData, blockElsByIdx) {
   if (!storage || !Array.isArray(blocksData)) return;
   storage.innerHTML = "";
 
-  const PAGE_BUDGET = 560;
+  const PAGE_BUDGET = 390;
   const pageGroups = [];
   let curGroup = [];
   let curWeight = 0;
@@ -1104,13 +1172,16 @@ function paginateLectureBlocks(blocksData, blockElsByIdx) {
     if (!bEl) return;
     const bw = estimateBlockWeight(block);
     const isHeading = block.type === "romanHeading" || block.type === "subheading" || block.type === "listLabel";
+    const curOnlyHeadings = curGroup.length > 0 && curGroup.every(it => (
+      it.block.type === "romanHeading" || it.block.type === "subheading" || it.block.type === "listLabel"
+    ));
 
-    if (curGroup.length > 0) {
-      if (block.type === "romanHeading" && curWeight > PAGE_BUDGET * 0.35) {
+    if (curGroup.length > 0 && !curOnlyHeadings) {
+      if (block.type === "romanHeading" && curWeight > PAGE_BUDGET * 0.32) {
         pageGroups.push(curGroup);
         curGroup = [];
         curWeight = 0;
-      } else if (isHeading && curWeight + bw > PAGE_BUDGET * 0.76) {
+      } else if (isHeading && curWeight + bw > PAGE_BUDGET * 0.72) {
         pageGroups.push(curGroup);
         curGroup = [];
         curWeight = 0;
@@ -1452,12 +1523,16 @@ function updateFlipControlsUI() {
 
 function updateAutoFlipUI() {
   const btn = document.getElementById("autoFlipToggleBtn");
+  const labelEl = document.getElementById("autoFlipLabel");
   if (!btn) return;
   btn.classList.toggle("is-on", autoFlipEnabled);
   btn.setAttribute("aria-pressed", String(autoFlipEnabled));
+  if (labelEl) {
+    labelEl.textContent = autoFlipEnabled ? "Auto-Flip: ON" : "Auto-Flip: OFF";
+  }
   btn.title = autoFlipEnabled
-    ? "Kusang Lipat: NAKA-ON — awtomatikong lumilipat kasabay ng tinig"
-    : "Kusang Lipat: NAKA-OFF — ikaw ang maglilipat ng pahina";
+    ? "Auto-Flip: ON — awtomatikong lumilipat kasabay ng tinig"
+    : "Auto-Flip: OFF — ikaw ang maglilipat ng pahina";
 }
 
 function updateAudioSyncBanner() {
@@ -1586,6 +1661,7 @@ function goToFlipPage(targetPageIdx, opts = {}) {
   if (!animate || flipPages.length <= 1 || !hasMounted) {
     mountSpreadStatic(nextBase);
   } else if (prefersReducedMotion()) {
+    playPageFlipSound(nextBase > prevBase);
     mountSpreadStatic(nextBase);
     const spread = document.getElementById("flipBookSpread");
     if (spread) {
@@ -1600,6 +1676,7 @@ function goToFlipPage(targetPageIdx, opts = {}) {
     }
   } else {
     const isForward = nextBase > prevBase;
+    playPageFlipSound(isForward);
     const prevRange = getVisiblePageRange(prevBase);
     const nextRange = getVisiblePageRange(nextBase);
     const oldLeft = prevRange.leftIdx >= 0 ? flipPages[prevRange.leftIdx] : null;
@@ -1635,7 +1712,7 @@ function goToFlipPage(targetPageIdx, opts = {}) {
           leaf.classList.add("flip-active");
         }
         flipAnimSafetyCommit = () => { mountSpreadStatic(nextBase); };
-        flipAnimTimer = setTimeout(() => { finishActiveFlipImmediately(); }, 360);
+        flipAnimTimer = setTimeout(() => { finishActiveFlipImmediately(); }, 870);
       } else {
         if (isForward) {
           front.appendChild(createLeafSnapshot(oldRight, "Pagtatapos", "Wakas"));
@@ -1653,7 +1730,7 @@ function goToFlipPage(targetPageIdx, opts = {}) {
           leaf.classList.add("flip-active");
         }
         flipAnimSafetyCommit = () => { mountSpreadStatic(nextBase); };
-        flipAnimTimer = setTimeout(() => { finishActiveFlipImmediately(); }, 440);
+        flipAnimTimer = setTimeout(() => { finishActiveFlipImmediately(); }, 920);
       }
     } else {
       mountSpreadStatic(nextBase);
