@@ -75,10 +75,10 @@ function resolveClipAudioUrl(rawSrc) {
 }
 
 const GRADE_QUEST_META = {
-  "Grade 7": { num: "7", starBadgeId: "starsBadgeGr7", realm: "🌱 ANTAS 1 • PANITIKAN AT GRAMATIKA" },
-  "Grade 8": { num: "8", starBadgeId: "starsBadgeGr8", realm: "🔥 ANTAS 2 • ESTRUKTURA AT PANDIWA" },
-  "Grade 9": { num: "9", starBadgeId: "starsBadgeGr9", realm: "🌸 ANTAS 3 • PAGSUSURI AT POKUS" },
-  "Grade 10": { num: "10", starBadgeId: "starsBadgeGr10", realm: "🚀 ANTAS 4 • MASUSING GRAMATIKA" }
+  "Grade 7": { num: "7", starBadgeId: "starsBadgeGr7", realm: "ANTAS 1 • PANITIKAN AT GRAMATIKA" },
+  "Grade 8": { num: "8", starBadgeId: "starsBadgeGr8", realm: "ANTAS 2 • ESTRUKTURA AT PANDIWA" },
+  "Grade 9": { num: "9", starBadgeId: "starsBadgeGr9", realm: "ANTAS 3 • PAGSUSURI AT POKUS" },
+  "Grade 10": { num: "10", starBadgeId: "starsBadgeGr10", realm: "ANTAS 4 • MASUSING GRAMATIKA" }
 };
 
 function loadExploreStars() {

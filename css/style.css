@@ -1722,34 +1722,37 @@ body {
   background: var(--grade-tint);
   color: var(--ink-dark);
   min-height: 42px;
-  padding: 0 12px;
+  padding: 4px 10px;
   border-bottom: 1.5px solid rgba(30, 41, 59, 0.16);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .speaker-stage-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink-dark);
+  min-width: 0;
 }
 
 .speaker-status-badge {
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.4px;
-  padding: 2px 9px;
+  letter-spacing: 0.3px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--pure-white);
   color: var(--ink-muted);
   border: 1.5px solid var(--ink-dark);
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
@@ -2736,8 +2739,15 @@ body {
    ============================================================================ */
 @media (max-width: 1160px) {
   .aralin-studio-layout {
-    grid-template-columns: 188px minmax(0, 1fr) 192px;
+    grid-template-columns: 184px minmax(0, 1fr) 208px;
     gap: 14px;
+  }
+  .speaker-stage-title {
+    font-size: 0.74rem;
+  }
+  .speaker-status-badge {
+    font-size: 0.62rem;
+    padding: 2px 7px;
   }
   .instructor-sprite {
     width: 132px;
