@@ -370,8 +370,10 @@
         <div class="nav-bar">
           <div class="nav-left">
             <button class="back-btn" onclick="goBack()" title="Bumalik sa Talaan ng Aklat" aria-label="Bumalik sa Talaan ng Aklat">
-              <span class="back-icon" aria-hidden="true">←</span>
-              <span>Mga Aklat</span>
+              <svg class="back-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
             </button>
             <div class="current-grade-wrap">
               <span class="grade-eyebrow" id="activeGradeRealm">ANTAS 1 &bull; BUKAS NA AKLAT</span>
@@ -417,16 +419,13 @@
             </div>
 
             <div class="deck-controls">
-              <button class="deck-btn primary-play" id="playVoiceBtn" onclick="playVoice()" title="Patugtugin" aria-label="Patugtugin">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <button class="deck-btn primary-play" id="playVoiceBtn" onclick="togglePlayVoice()" title="Patugtugin" aria-label="Patugtugin" aria-pressed="false">
+                <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                   <polygon points="6,4 20,12 6,20"></polygon>
                 </svg>
-                <span class="btn-label-sm">Play</span>
-              </button>
-              <button class="deck-btn" onclick="pauseVoice()" title="Itigil Muna" aria-label="Itigil Muna">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                  <rect x="6" y="4" width="4" height="16"></rect>
-                  <rect x="14" y="4" width="4" height="16"></rect>
+                <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4.5" height="16" rx="1"></rect>
+                  <rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect>
                 </svg>
               </button>
               <button class="deck-btn" onclick="restartVoice()" title="Ulitin" aria-label="Ulitin">
@@ -482,17 +481,102 @@
               <nav id="lectureTocList" class="lecture-toc-list" aria-label="Talaan ng mga Bahagi"></nav>
             </aside>
 
-            <!-- CENTER: UNIFIED INTERACTIVE READER -->
+            <!-- CENTER: 3D INTERACTIVE FLIP BOOK READER -->
             <div class="manuscript-page">
               <div class="page-header-strip">
-                <span>Teksto ng Aralin</span>
-                <span class="tap-hint-pill">I-tap ang salita para marinig</span>
+                <div class="page-strip-left">
+                  <span class="page-strip-title">Teksto ng Aralin</span>
+                  <span id="flipBookmarkTag" class="flip-bookmark-tag hidden" title="Awtomatikong naibalik sa huling pahinang binasa">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>Na-bookmark</span>
+                  </span>
+                </div>
+                <div class="page-strip-actions">
+                  <button type="button" id="listenFromPageBtn" class="book-action-pill" onclick="playFromCurrentPage()" title="Makinig mula sa simula ng pahinang ito">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <span>Makinig mula sa Pahinang Ito</span>
+                  </button>
+                  <button type="button" id="autoFlipToggleBtn" class="book-toggle-pill is-on" onclick="toggleAutoFlip()" aria-pressed="true" title="Kusang ilipat ang pahina habang nagbabasa ang tinig">
+                    <span class="toggle-indicator" aria-hidden="true"></span>
+                    <span>Kusang Lipat</span>
+                  </button>
+                </div>
               </div>
+
               <div class="reading-progress-track" aria-hidden="true">
                 <div id="readingProgressFill" class="reading-progress-fill"></div>
               </div>
-              <div class="lecture-pane" id="lecturePaneScroll">
-                <div class="lecture-text" id="lectureContainer"></div>
+
+              <div id="audioSyncBanner" class="audio-sync-banner hidden" aria-live="polite">
+                <button type="button" id="audioSyncPillBtn" class="audio-sync-pill" onclick="jumpToAudioPage()" title="Pumunta sa pahinang binabasa ng tinig">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <span id="audioSyncPillText">Nasa Pahina 1 ang Tinig &bull; Pumunta</span>
+                </button>
+              </div>
+
+              <div class="lecture-pane flip-book-viewport" id="lecturePaneScroll">
+                <div class="lecture-text flip-book-container" id="lectureContainer">
+                  <div class="flip-book-stage" id="flipBookStage">
+                    <div class="flip-book-shell" id="flipBookShell">
+                      <div class="flip-book-spread" id="flipBookSpread">
+                        <article class="flip-page flip-page-left" id="flipPageLeft" aria-label="Kaliwang Pahina">
+                          <div class="flip-page-running-head" id="flipLeftHead"></div>
+                          <div class="flip-page-body" id="flipLeftBody"></div>
+                          <div class="flip-page-running-foot" id="flipLeftFoot"></div>
+                        </article>
+                        <div class="flip-spine-crease" aria-hidden="true"></div>
+                        <article class="flip-page flip-page-right" id="flipPageRight" aria-label="Kanang Pahina">
+                          <div class="flip-page-running-head" id="flipRightHead"></div>
+                          <div class="flip-page-body" id="flipRightBody"></div>
+                          <div class="flip-page-running-foot" id="flipRightFoot"></div>
+                        </article>
+                        <div class="flip-turning-leaf hidden" id="flipTurningLeaf" aria-hidden="true">
+                          <div class="flip-leaf-face flip-leaf-front">
+                            <div class="flip-leaf-inner" id="flipLeafFront"></div>
+                            <div class="flip-leaf-shade"></div>
+                          </div>
+                          <div class="flip-leaf-face flip-leaf-back">
+                            <div class="flip-leaf-inner" id="flipLeafBack"></div>
+                            <div class="flip-leaf-shade"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="flipPagesStorage" class="flip-pages-storage hidden" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="flip-book-nav-bar" id="flipBookNavBar" aria-label="Nabigasyon ng Pahina">
+                <button type="button" id="flipPrevBtn" class="flip-nav-btn" onclick="flipBookStep(-1)" aria-label="Nakaraang Pahina" title="Nakaraang Pahina (Kaliwang Arrow)">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                  <span>Nakaraan</span>
+                </button>
+
+                <div class="flip-nav-center">
+                  <div class="flip-jump-row">
+                    <label for="flipPageSelect" class="sr-only">Pumili ng Pahina</label>
+                    <select id="flipPageSelect" class="flip-page-select" aria-label="Pumunta sa Pahina"></select>
+                  </div>
+                  <input type="range" id="flipPageScrubber" class="flip-page-scrubber" min="0" max="0" step="1" value="0" aria-label="Mabilisang Tagapili ng Pahina" title="I-drag upang mabilis na lumipat ng pahina" />
+                </div>
+
+                <button type="button" id="flipNextBtn" class="flip-nav-btn flip-nav-next" onclick="flipBookStep(1)" aria-label="Susunod na Pahina" title="Susunod na Pahina (Kanang Arrow)">
+                  <span>Susunod</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
               </div>
             </div>
 
@@ -524,18 +608,14 @@
                 </div>
                 <!-- COMPACT MOBILE THUMB CONTROLS (VISIBLE ON PORTRAIT / MOBILE) -->
                 <div class="speaker-mobile-controls" aria-label="Mabilisang kontrol sa tinig">
-                  <button type="button" class="mob-ctrl-btn mob-play" onclick="playVoice()" title="Patugtugin" aria-label="Patugtugin">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <button type="button" class="mob-ctrl-btn mob-play" id="mobilePlayVoiceBtn" onclick="togglePlayVoice()" title="Patugtugin" aria-label="Patugtugin" aria-pressed="false">
+                    <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                       <polygon points="6,4 20,12 6,20"></polygon>
                     </svg>
-                    <span>Play</span>
-                  </button>
-                  <button type="button" class="mob-ctrl-btn mob-pause" onclick="pauseVoice()" title="Itigil Muna" aria-label="Itigil Muna">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-                      <rect x="6" y="4" width="4" height="16"></rect>
-                      <rect x="14" y="4" width="4" height="16"></rect>
+                    <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="4" width="4.5" height="16" rx="1"></rect>
+                      <rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect>
                     </svg>
-                    <span>Pause</span>
                   </button>
                   <button type="button" class="mob-ctrl-btn" onclick="restartVoice()" title="Ulitin" aria-label="Ulitin">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
