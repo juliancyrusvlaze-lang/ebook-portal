@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="theme-color" content="#4f46e5">
-  <title>SintAklat-sanayan | Masayang Aklat at Sanayan sa Filipino (JHS)</title>
+  <meta name="theme-color" content="#fffbf2">
+  <title>SintAklat-sanayan: Offline na Modyul sa Filipino para sa Junior High School</title>
+  <meta name="description" content="SintAklat-sanayan: offline na modyul sa Filipino para sa Junior High School (Baitang 7–10) na may sabayang tinig-basa, animated na tagapagbasa, at 30-aytem na pagsasanay.">
+  <meta property="og:title" content="SintAklat-sanayan | Masayang Aklat at Sanayan sa Filipino (JHS)">
+  <meta property="og:description" content="Offline na modyul sa Filipino para sa Junior High School (Baitang 7–10) na may sabayang tinig-basa at 30-aytem na pagsasanay.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/icon.png">
+  <meta name="twitter:card" content="summary">
   <link rel="shortcut icon" href="assets/favicon.png?v=4">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=4">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png?v=4">
@@ -17,26 +23,16 @@
 </head>
 <body>
 
-  <!-- PLAYFUL AMBIENT PASTEL BACKGROUND SHAPES -->
-  <div class="ambient-shapes" aria-hidden="true">
-    <span class="shape-blob blob-sky"></span>
-    <span class="shape-blob blob-mango"></span>
-    <span class="shape-blob blob-mint"></span>
-    <span class="shape-blob blob-berry"></span>
-  </div>
-
-  <!-- CHEERFUL OPENING STORYBOOK SPLASH -->
+  <!-- OPENING STORYBOOK SPLASH -->
   <div id="splashLoader" class="splash-loader" aria-live="polite" aria-label="Naglo-load ang SintAklat-sanayan">
     <div class="splash-weave-top" aria-hidden="true"></div>
     <div class="splash-card">
-      <div class="splash-floating-badges" aria-hidden="true">
-        <span class="mini-float f-1">✨</span>
-        <span class="mini-float f-2">⭐</span>
-        <span class="mini-float f-3">🎨</span>
-      </div>
-
       <div class="loader-book-stage" aria-hidden="true">
-        <div class="loader-crest">⭐</div>
+        <div class="loader-crest">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="#fbbf24" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
         <div class="loader-book">
           <div class="book-page-left"></div>
           <div class="book-page-flip flip-1"></div>
@@ -47,8 +43,7 @@
         </div>
       </div>
 
-      <div class="splash-kicker">✨ MASAYANG PAGKATUTO SA FILIPINO ✨</div>
-      <h1 class="splash-title">SintAklat-sanayan</h1>
+      <div class="splash-title">SintAklat-sanayan</div>
       <p class="splash-motto">Sinta ang Aklat, Sanayan ng Kaisipan!</p>
 
       <div class="splash-progress-wrap">
@@ -68,6 +63,7 @@
   <div class="weave-border" aria-hidden="true"></div>
 
   <div class="page-frame">
+    <a class="skip-link" href="#mainContent">Lumaktaw sa Nilalaman</a>
 
     <!-- PLAYFUL JHS STUDENT HEADER -->
     <header class="folio-header">
@@ -82,39 +78,33 @@
             </svg>
           </div>
           <div class="brand-titles">
-            <div class="brand-kicker">INTERAKTIBONG AKLAT-QUEST</div>
-            <h1>SintAklat-sanayan</h1>
+            <span class="brand-name">SintAklat-sanayan</span>
           </div>
         </div>
 
         <div class="header-meta">
           <div class="star-xp-pill" title="Mga bituing naipon mo sa pagbabasa at pagsagot ng Sanayan!">
-            <span class="star-xp-icon" aria-hidden="true">⭐</span>
+            <span class="star-xp-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="#fbbf24" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+            </span>
             <span><strong id="totalStarsCount">0</strong> Bituin</span>
           </div>
-          <span class="meta-edition">🎒 JHS &bull; Baitang 7&ndash;10</span>
+          <span class="meta-edition">Baitang 7&ndash;10 &bull; JHS</span>
         </div>
       </div>
     </header>
 
-    <main class="folio-shell">
+    <main id="mainContent" class="folio-shell" tabindex="-1">
       <!-- DASHBOARD VIEW -->
       <section id="dashboardView" class="view-section">
 
-        <!-- PLAYFUL 2-COLUMN HERO ADVENTURE CARD -->
+        <!-- 2-COLUMN HERO STORYBOOK CARD -->
         <div class="masthead-folio">
           <div class="masthead-main">
-            <div class="hero-welcome-pill">
-              <span>🚀 Handa ka na bang mag-explore?</span>
-            </div>
-            <h2>Sinta ang Aklat,<br><span>Sanayan ng Kaisipan!</span></h2>
-            <p>Tuklasin ang masiglang mundo ng Filipino! Makinig sa sabayang tinig-basa kasama ang iyong animated na tagapagbasa, pag-aralan ang bawat kabanata, at sagutan ang masayang quiz quest para sa Baitang 7 hanggang 10.</p>
-
-            <div class="hero-feature-chips" aria-label="Mga tampok ng app">
-              <span class="feature-chip chip-audio">🎧 Sabayang Tinig-Basa</span>
-              <span class="feature-chip chip-slides">🎙️ Animated Tagapagbasa</span>
-              <span class="feature-chip chip-quiz">🏆 30-Aytem Quiz Quest</span>
-            </div>
+            <h1>Sinta ang Aklat,<br><span>Sanayan ng Kaisipan!</span></h1>
+            <p>Tuklasin ang masiglang mundo ng Filipino. Makinig sa sabayang tinig-basa kasama ang iyong animated na tagapagbasa, pag-aralan ang bawat kabanata, at sagutan ang masayang quiz quest para sa Baitang 7 hanggang 10.</p>
 
             <div class="masthead-downloads" id="appDownloadActions">
               <a href="SintAklat-sanayan.apk" download="SintAklat-sanayan.apk" class="download-app-btn apk-btn" title="I-download ang Android Installer (.apk)">
@@ -139,8 +129,8 @@
           <div class="masthead-art" aria-hidden="true">
             <div class="art-scene">
               <svg viewBox="0 0 280 230" class="hero-svg-illustration" fill="none">
-                <circle cx="145" cy="120" r="88" fill="rgba(255,255,255,0.16)" />
-                <circle cx="145" cy="120" r="68" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="6 6"/>
+                <circle cx="145" cy="120" r="88" fill="#fde68a" opacity="0.45" />
+                <circle cx="145" cy="120" r="68" fill="#fffbf2" opacity="0.55" stroke="#d97706" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 6"/>
 
                 <!-- Floating Audio Bubble -->
                 <g class="svg-float-slow">
@@ -189,13 +179,17 @@
         <!-- BOOKSHELF SECTION HEADER -->
         <div class="shelf-header">
           <div class="shelf-title-group">
-            <span class="shelf-ornament" aria-hidden="true">📚</span>
+            <span class="shelf-ornament" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </span>
             <div>
-              <h3>Piliin ang Iyong Baitang at Aklat</h3>
-              <p class="shelf-subtitle">Bawat baitang ay may sariling tagapagbasa, tinig-basa, at 30-aytem na pagsasanay!</p>
+              <h2>Piliin ang Iyong Baitang at Aklat</h2>
+              <p class="shelf-subtitle">Bawat baitang ay may sariling tagapagbasa, tinig-basa, at 30-aytem na pagsasanay.</p>
             </div>
           </div>
-          <span class="shelf-instruction">👆 Pumili ng aklat para magsimula!</span>
         </div>
 
         <!-- 4 COLOR-CODED ADVENTURE BOOK CARDS -->
@@ -204,14 +198,20 @@
           <div class="book-volume theme-gr7" data-grade="7" onclick="openGrade('Grade 7')" tabindex="0" role="button" aria-label="Buksan ang Baitang 7">
             <div class="book-spine">
               <span class="spine-vol">AKLAT 7</span>
-              <div class="spine-ornament">🌱</div>
+              <div class="spine-ornament" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20v-9"></path>
+                  <path d="M12 13c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6Z"></path>
+                  <path d="M12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6Z"></path>
+                </svg>
+              </div>
               <span class="spine-code">G7</span>
             </div>
             <div class="book-cover">
               <div class="bookmark-ribbon"></div>
               <div class="cover-header">
-                <span class="volume-badge">🌱 ANTAS 1</span>
-                <span class="grade-star-pill" id="starsBadgeGr7" title="Mga bituin sa Baitang 7">⭐ 0</span>
+                <span class="volume-badge">Antas 1</span>
+                <span class="grade-star-pill" id="starsBadgeGr7" title="Mga bituin sa Baitang 7">0</span>
               </div>
               <div class="cover-emblem" aria-hidden="true">
                 <svg viewBox="0 0 56 56" width="46" height="46" fill="none">
@@ -221,17 +221,17 @@
                 </svg>
               </div>
               <div class="cover-titles">
-                <h2>Baitang 7</h2>
+                <h3>Baitang 7</h3>
                 <p class="cover-topic" id="previewTopicGr7">Pangungusap, Bahagi, Ayos, Kayarian, Pandiwa at Pang-ugnay</p>
                 <div class="cover-tags">
-                  <span>🎧 Tinig</span>
-                  <span>🎙️ Nhel</span>
-                  <span>🎯 30 Quiz</span>
+                  <span>Nhel</span>
+                  <span>Tinig-Basa</span>
+                  <span>30 Aytem</span>
                 </div>
               </div>
               <div class="cover-footer">
                 <span>Simulan ang Aralin</span>
-                <span class="cover-arrow">→</span>
+                <span class="cover-arrow">&rarr;</span>
               </div>
             </div>
           </div>
@@ -240,14 +240,18 @@
           <div class="book-volume theme-gr8" data-grade="8" onclick="openGrade('Grade 8')" tabindex="0" role="button" aria-label="Buksan ang Baitang 8">
             <div class="book-spine">
               <span class="spine-vol">AKLAT 8</span>
-              <div class="spine-ornament">🔥</div>
+              <div class="spine-ornament" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3c2 3 5 5.2 5 9a5 5 0 1 1-10 0c0-2.5 1.3-4.6 3-6.2.3 1.4 1.2 2.2 2 2.2 0-1.8 0-3.4 0-5Z"></path>
+                </svg>
+              </div>
               <span class="spine-code">G8</span>
             </div>
             <div class="book-cover">
               <div class="bookmark-ribbon"></div>
               <div class="cover-header">
-                <span class="volume-badge">🔥 ANTAS 2</span>
-                <span class="grade-star-pill" id="starsBadgeGr8" title="Mga bituin sa Baitang 8">⭐ 0</span>
+                <span class="volume-badge">Antas 2</span>
+                <span class="grade-star-pill" id="starsBadgeGr8" title="Mga bituin sa Baitang 8">0</span>
               </div>
               <div class="cover-emblem" aria-hidden="true">
                 <svg viewBox="0 0 56 56" width="46" height="46" fill="none">
@@ -257,17 +261,17 @@
                 </svg>
               </div>
               <div class="cover-titles">
-                <h2>Baitang 8</h2>
+                <h3>Baitang 8</h3>
                 <p class="cover-topic" id="previewTopicGr8">Estruktura ng Pangungusap, Pandiwa at Pang-ugnay</p>
                 <div class="cover-tags">
-                  <span>🎧 Tinig</span>
-                  <span>🎙️ Jasmin</span>
-                  <span>🎯 30 Quiz</span>
+                  <span>Jasmin</span>
+                  <span>Tinig-Basa</span>
+                  <span>30 Aytem</span>
                 </div>
               </div>
               <div class="cover-footer">
                 <span>Simulan ang Aralin</span>
-                <span class="cover-arrow">→</span>
+                <span class="cover-arrow">&rarr;</span>
               </div>
             </div>
           </div>
@@ -276,14 +280,22 @@
           <div class="book-volume theme-gr9" data-grade="9" onclick="openGrade('Grade 9')" tabindex="0" role="button" aria-label="Buksan ang Baitang 9">
             <div class="book-spine">
               <span class="spine-vol">AKLAT 9</span>
-              <div class="spine-ornament">🌸</div>
+              <div class="spine-ornament" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="2.5"></circle>
+                  <path d="M12 4a2.5 2.5 0 0 1 2.5 2.5c0 1.4-2.5 3-2.5 3s-2.5-1.6-2.5-3A2.5 2.5 0 0 1 12 4Z"></path>
+                  <path d="M12 20a2.5 2.5 0 0 1-2.5-2.5c0-1.4 2.5-3 2.5-3s2.5 1.6 2.5 3A2.5 2.5 0 0 1 12 20Z"></path>
+                  <path d="M4 12a2.5 2.5 0 0 1 2.5-2.5c1.4 0 3 2.5 3 2.5s-1.6 2.5-3 2.5A2.5 2.5 0 0 1 4 12Z"></path>
+                  <path d="M20 12a2.5 2.5 0 0 1-2.5 2.5c-1.4 0-3-2.5-3-2.5s1.6-2.5 3-2.5A2.5 2.5 0 0 1 20 12Z"></path>
+                </svg>
+              </div>
               <span class="spine-code">G9</span>
             </div>
             <div class="book-cover">
               <div class="bookmark-ribbon"></div>
               <div class="cover-header">
-                <span class="volume-badge">🌸 ANTAS 3</span>
-                <span class="grade-star-pill" id="starsBadgeGr9" title="Mga bituin sa Baitang 9">⭐ 0</span>
+                <span class="volume-badge">Antas 3</span>
+                <span class="grade-star-pill" id="starsBadgeGr9" title="Mga bituin sa Baitang 9">0</span>
               </div>
               <div class="cover-emblem" aria-hidden="true">
                 <svg viewBox="0 0 56 56" width="46" height="46" fill="none">
@@ -295,17 +307,17 @@
                 </svg>
               </div>
               <div class="cover-titles">
-                <h2>Baitang 9</h2>
+                <h3>Baitang 9</h3>
                 <p class="cover-topic" id="previewTopicGr9">Pagsusuri ng Pangungusap, Pokus at Pang-ugnay</p>
                 <div class="cover-tags">
-                  <span>🎧 Tinig</span>
-                  <span>🎙️ Angelica &amp; Lyka</span>
-                  <span>🎯 30 Quiz</span>
+                  <span>Angelica &amp; Lyka</span>
+                  <span>Tinig-Basa</span>
+                  <span>30 Aytem</span>
                 </div>
               </div>
               <div class="cover-footer">
                 <span>Simulan ang Aralin</span>
-                <span class="cover-arrow">→</span>
+                <span class="cover-arrow">&rarr;</span>
               </div>
             </div>
           </div>
@@ -314,14 +326,19 @@
           <div class="book-volume theme-gr10" data-grade="10" onclick="openGrade('Grade 10')" tabindex="0" role="button" aria-label="Buksan ang Baitang 10">
             <div class="book-spine">
               <span class="spine-vol">AKLAT 10</span>
-              <div class="spine-ornament">🚀</div>
+              <div class="spine-ornament" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+                </svg>
+              </div>
               <span class="spine-code">G10</span>
             </div>
             <div class="book-cover">
               <div class="bookmark-ribbon"></div>
               <div class="cover-header">
-                <span class="volume-badge">🚀 ANTAS 4</span>
-                <span class="grade-star-pill" id="starsBadgeGr10" title="Mga bituin sa Baitang 10">⭐ 0</span>
+                <span class="volume-badge">Antas 4</span>
+                <span class="grade-star-pill" id="starsBadgeGr10" title="Mga bituin sa Baitang 10">0</span>
               </div>
               <div class="cover-emblem" aria-hidden="true">
                 <svg viewBox="0 0 56 56" width="46" height="46" fill="none">
@@ -330,17 +347,17 @@
                 </svg>
               </div>
               <div class="cover-titles">
-                <h2>Baitang 10</h2>
+                <h3>Baitang 10</h3>
                 <p class="cover-topic" id="previewTopicGr10">Masusing Gramatika at Akademikong Pagpapahayag</p>
                 <div class="cover-tags">
-                  <span>🎧 Tinig</span>
-                  <span>🎙️ Kharylle &amp; Hannah</span>
-                  <span>🎯 30 Quiz</span>
+                  <span>Kharylle &amp; Hannah</span>
+                  <span>Tinig-Basa</span>
+                  <span>30 Aytem</span>
                 </div>
               </div>
               <div class="cover-footer">
                 <span>Simulan ang Aralin</span>
-                <span class="cover-arrow">→</span>
+                <span class="cover-arrow">&rarr;</span>
               </div>
             </div>
           </div>
@@ -357,18 +374,28 @@
               <span>Mga Aklat</span>
             </button>
             <div class="current-grade-wrap">
-              <span class="grade-eyebrow" id="activeGradeRealm">🌱 ANTAS 1 &bull; BUKAS NA AKLAT</span>
+              <span class="grade-eyebrow" id="activeGradeRealm">ANTAS 1 &bull; BUKAS NA AKLAT</span>
               <h2 id="currentGradeTitle">Baitang 7</h2>
             </div>
           </div>
 
           <div class="tab-group" role="tablist">
             <button class="tab-btn active" onclick="switchTab('aralinPpt', this)" role="tab" aria-selected="true" aria-controls="aralinPptTab">
-              <span class="tab-emoji" aria-hidden="true">📖</span>
+              <span class="tab-emoji" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </span>
               <span>Aralin at Tinig</span>
             </button>
             <button class="tab-btn" onclick="switchTab('exercise', this)" role="tab" aria-selected="false" aria-controls="exerciseTab">
-              <span class="tab-emoji" aria-hidden="true">🎯</span>
+              <span class="tab-emoji" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+              </span>
               <span>Pagsasanay</span>
               <span id="quizCountBadge" class="tab-badge">30</span>
             </button>
@@ -384,7 +411,7 @@
                 <span></span><span></span><span></span><span></span><span></span>
               </div>
               <div class="deck-label">
-                <strong>🎧 Tinig-Basa Studio</strong>
+                <strong>Tinig-Basa Studio</strong>
                 <span id="audioStatusText">Pindutin ang Play o alinmang salita upang simulan ang sabayang pagbasa.</span>
               </div>
             </div>
@@ -430,7 +457,7 @@
 
           <!-- CHAPTER HEADER -->
           <div class="chapter-banner">
-            <div class="chapter-meta" id="aralinChapterMeta">📖 Lektyur at Talakayan</div>
+            <div class="chapter-meta" id="aralinChapterMeta">Lektyur at Talakayan</div>
             <h3 id="aralinTitle"></h3>
           </div>
 
@@ -439,7 +466,17 @@
             <!-- LEFT: QUEST CHAPTER / PARTS SIDEBAR -->
             <aside class="lecture-toc-sidebar" aria-label="Mga Bahagi ng Lektyur">
               <div class="toc-sidebar-header">
-                <span class="toc-sidebar-title">🗺️ Mga Bahagi</span>
+                <span class="toc-sidebar-title">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                  <span>Mga Bahagi</span>
+                </span>
                 <span id="lectureTocProgress" class="toc-sidebar-progress">1 / 8</span>
               </div>
               <nav id="lectureTocList" class="lecture-toc-list" aria-label="Talaan ng mga Bahagi"></nav>
@@ -448,8 +485,8 @@
             <!-- CENTER: UNIFIED INTERACTIVE READER -->
             <div class="manuscript-page">
               <div class="page-header-strip">
-                <span>📝 Teksto ng Aralin</span>
-                <span class="tap-hint-pill">👆 I-tap ang salita para marinig</span>
+                <span>Teksto ng Aralin</span>
+                <span class="tap-hint-pill">I-tap ang salita para marinig</span>
               </div>
               <div class="reading-progress-track" aria-hidden="true">
                 <div id="readingProgressFill" class="reading-progress-fill"></div>
@@ -462,7 +499,15 @@
             <!-- RIGHT: ANIMATED PIXEL-ART SPEAKER COMPANION STAGE -->
             <aside class="speaker-stage-panel" id="speakerStagePanel" aria-label="Tagapagsalita">
               <div class="speaker-stage-header">
-                <span class="speaker-stage-title">🎙️ Tagapagbasa</span>
+                <span class="speaker-stage-title">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                  </svg>
+                  <span>Tagapagbasa</span>
+                </span>
                 <span id="speakerStatusBadge" class="speaker-status-badge">HANDA</span>
               </div>
               <div class="speaker-identity-col">
@@ -470,7 +515,6 @@
                   <div id="instructorSprite" class="instructor-sprite" role="img" aria-label="Tagapagsalita: NHEL"></div>
                 </div>
                 <div class="speaker-name-card" id="speakerNameCard" aria-live="polite">
-                  <span class="speaker-name-eyebrow">Kasama sa Aralin</span>
                   <strong id="speakerNameText" class="speaker-name-text">NHEL</strong>
                 </div>
               </div>
@@ -513,23 +557,31 @@
           </div>
         </div>
 
-        <!-- SANAYAN / GAMIFIED QUIZ QUEST TAB -->
+        <!-- SANAYAN / QUIZ TAB -->
         <div id="exerciseTab" class="open-book-spread hidden" role="tabpanel">
           <div class="workbook-header">
             <div class="workbook-title-block">
-              <span class="chapter-meta">🎯 Hamon sa Kaalaman</span>
               <h3 id="quizTitleHeading">Sanayan sa Kaalaman</h3>
               <p id="quizSubtitleText">Piliin ang titik ng iyong sagot sa bawat bilang, pagkatapos ay pindutin ang Tapusin ang Pagsasanay sa ibaba upang makita ang kabuuang iskor.</p>
             </div>
 
             <div class="stamp-score-box">
-              <div class="trophy-badge" aria-hidden="true">🏆</div>
+              <div class="trophy-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="6"></circle>
+                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+                </svg>
+              </div>
               <div class="stamp-inner">
                 <span id="quizScoreLabel" class="stamp-label">Nasagutan</span>
                 <strong id="quizScoreDisplay">0 / 0</strong>
               </div>
               <button class="reset-quiz-btn" onclick="resetCurrentQuiz()">
-                ↺ Ulitin
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>Ulitin</span>
               </button>
             </div>
           </div>
@@ -541,14 +593,22 @@
           <div id="quizFinishBar" class="quiz-finish-bar">
             <div class="quiz-finish-meta">
               <strong id="quizAnsweredCounter">Nasagutan: 0 / 30</strong>
-              <span id="quizFinishHint">Pindutin ang Tapusin ang Pagsasanay upang makita ang iyong kabuuang iskor at makaipon ng ⭐ Bituin!</span>
+              <span id="quizFinishHint">Pindutin ang Tapusin ang Pagsasanay upang makita ang iyong kabuuang iskor at makaipon ng Bituin.</span>
             </div>
             <div class="quiz-finish-actions">
               <button type="button" id="finishQuizBtn" class="finish-quiz-btn" onclick="finishQuiz()">
-                🏁 Tapusin ang Pagsasanay
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <span>Tapusin ang Pagsasanay</span>
               </button>
               <button type="button" id="scrollToScoreBtn" class="scroll-score-btn hidden" onclick="scrollToQuizSummary()">
-                🏆 Tingnan ang Iskor
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="6"></circle>
+                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+                </svg>
+                <span>Tingnan ang Iskor</span>
               </button>
             </div>
           </div>
@@ -557,7 +617,6 @@
     </main>
 
     <footer class="folio-footer">
-      <div class="footer-ornament" aria-hidden="true">⭐ 📚 🎙️ 🏆 ✨</div>
       <p><strong>SintAklat-sanayan</strong> &bull; Masayang Modyul sa Filipino para sa Junior High School (Baitang 7&ndash;10)</p>
     </footer>
 

@@ -9,3 +9,11 @@ android/*.iml
 android/app/*.iml
 .DS_Store
 Thumbs.db
+
+.agents/
+.taste-skill/
+skills-lock.json
+
+.impeccable/
+PRODUCT.md
+DESIGN.md
