@@ -642,6 +642,88 @@ body {
 .hero-svg-illustration {
   width: 100%;
   height: auto;
+  overflow: visible;
+}
+
+.svg-book-main,
+.svg-book-shadow,
+.svg-float-slow,
+.svg-float-fast,
+.svg-float-mid,
+.svg-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-book-main,
+.svg-float-slow,
+.svg-float-fast,
+.svg-float-mid,
+.svg-dot {
+  will-change: transform;
+}
+
+.svg-book-shadow {
+  will-change: transform, opacity;
+  animation: heroShadowFloat 4.2s ease-in-out infinite;
+}
+
+.svg-book-main {
+  animation: heroBookFloat 4.2s ease-in-out infinite;
+}
+
+.svg-float-slow {
+  animation: heroAudioFloat 3.6s ease-in-out -0.8s infinite;
+}
+
+.svg-float-fast {
+  animation: heroStarFloat 4s ease-in-out -1.6s infinite;
+}
+
+.svg-float-mid {
+  animation: heroPencilFloat 3.2s ease-in-out -0.4s infinite;
+}
+
+.svg-dot {
+  animation: heroDotDrift 5s ease-in-out infinite;
+}
+
+.svg-dot-2 {
+  animation-delay: -1.7s;
+}
+
+.svg-dot-3 {
+  animation-delay: -3.2s;
+}
+
+@keyframes heroBookFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes heroShadowFloat {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50% { transform: scaleX(0.92); opacity: 0.7; }
+}
+
+@keyframes heroAudioFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+@keyframes heroStarFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(-2deg); }
+}
+
+@keyframes heroPencilFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(-1.5deg); }
+}
+
+@keyframes heroDotDrift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(3px, -5px); }
 }
 
 /* =========================================
@@ -3682,6 +3764,15 @@ body {
   }
   .flip-turning-leaf {
     display: none !important;
+  }
+  .svg-book-main,
+  .svg-book-shadow,
+  .svg-float-slow,
+  .svg-float-fast,
+  .svg-float-mid,
+  .svg-dot {
+    animation: none !important;
+    transform: none !important;
   }
   .flip-book-spread.flip-reduced-fade {
     animation: flipCrossfade 150ms ease-out !important;
