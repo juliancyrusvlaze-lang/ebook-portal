@@ -712,6 +712,13 @@ function openGrade(gradeName) {
   }
 
   document.getElementById("dashboardView").classList.add("hidden");
+  const aboutView = document.getElementById("aboutView");
+  if (aboutView) aboutView.classList.add("hidden");
+  const navAboutBtn = document.getElementById("navAboutBtn");
+  if (navAboutBtn) {
+    navAboutBtn.classList.remove("is-active");
+    navAboutBtn.removeAttribute("aria-current");
+  }
   document.getElementById("moduleView").classList.remove("hidden");
   document.getElementById("currentGradeTitle").textContent = formatGradeLabel(gradeName);
 
@@ -729,10 +736,36 @@ function openGrade(gradeName) {
 
 function goBack() {
   pauseVoice();
+  stopQuizFeedbackVoice();
   hideQuizFeedbackToast();
   document.getElementById("moduleView").classList.add("hidden");
+  const aboutView = document.getElementById("aboutView");
+  if (aboutView) aboutView.classList.add("hidden");
+  const navAboutBtn = document.getElementById("navAboutBtn");
+  if (navAboutBtn) {
+    navAboutBtn.classList.remove("is-active");
+    navAboutBtn.removeAttribute("aria-current");
+  }
   document.getElementById("dashboardView").classList.remove("hidden");
   refreshDashboardCards();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openAboutView() {
+  pauseVoice();
+  stopQuizFeedbackVoice();
+  hideQuizFeedbackToast();
+  const dash = document.getElementById("dashboardView");
+  const mod = document.getElementById("moduleView");
+  const aboutView = document.getElementById("aboutView");
+  if (dash) dash.classList.add("hidden");
+  if (mod) mod.classList.add("hidden");
+  if (aboutView) aboutView.classList.remove("hidden");
+  const navAboutBtn = document.getElementById("navAboutBtn");
+  if (navAboutBtn) {
+    navAboutBtn.classList.add("is-active");
+    navAboutBtn.setAttribute("aria-current", "page");
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 

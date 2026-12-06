@@ -1,15 +1,15 @@
-const CACHE_NAME = "sintaklat-cache-v1";
+const CACHE_NAME = "sintaklat-cache-v2";
 
 const CORE_PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./css/style.css",
-  "./css/style.css?v=4",
+  "./css/style.css?v=5",
   "./js/modules_data.js",
-  "./js/modules_data.js?v=4",
+  "./js/modules_data.js?v=5",
   "./js/app.js",
-  "./js/app.js?v=4",
+  "./js/app.js?v=5",
   "./assets/favicon.png",
   "./assets/favicon.png?v=4",
   "./assets/icon-192.png",

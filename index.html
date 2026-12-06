@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 
@@ -88,6 +88,15 @@
         </div>
 
         <div class="header-meta">
+          <button type="button" id="navAboutBtn" class="nav-about-btn" onclick="openAboutView()" aria-label="Tungkol sa Amin">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Tungkol sa Amin</span>
+          </button>
           <button type="button" id="pwaInstallBtn" class="pwa-install-btn hidden" aria-label="I-install ang SintAklat-sanayan" title="I-install bilang offline web app">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -685,10 +694,100 @@
           </div>
         </div>
       </section>
+
+      <!-- ABOUT US VIEW -->
+      <section id="aboutView" class="view-section hidden" aria-labelledby="aboutPageTitle">
+        <div class="about-top-bar">
+          <button type="button" class="back-btn" onclick="goBack()">&larr; Bumalik sa Tahanan</button>
+        </div>
+
+        <div class="about-hero">
+          <span class="about-eyebrow">Ang Pangkat &bull; SintAklat-sanayan</span>
+          <h2 id="aboutPageTitle">Tungkol sa Amin</h2>
+          <p class="about-lead">Kilalanin ang mga guro, tagapagbasa, at may-akda na nasa likod ng <strong>SintAklat-sanayan: Offline na Modyul sa Filipino para sa Junior High School (Baitang 7&ndash;10)</strong>.</p>
+          <div class="about-mission">
+            <strong>Ang Aming Misyon:</strong> Maghatid ng libre, magaan, at 100% offline na interaktibong aklat sa Filipino na may sabayang tinig-basa, animated na tagapagbasa, at agarang pagsasanay upang makapag-aral ang bawat mag-aaral kahit walang internet.
+          </div>
+        </div>
+
+        <div class="creator-grid">
+          <article class="creator-card creator-theme-gr7">
+            <figure class="creator-portrait-stage">
+              <div class="creator-sprite creator-sprite-nhel" role="img" aria-label="Pixel-art portrait ni Nhel Jane D. Sensano"></div>
+              <figcaption class="creator-grade-pill">Baitang 7</figcaption>
+            </figure>
+            <div class="creator-body">
+              <h3>Nhel Jane D. Sensano</h3>
+              <p class="creator-role">Tagapagbasa &bull; Baitang 7</p>
+              <p class="creator-bio">Tagapagbasa at May-akda ng Modyul sa Baitang 7</p>
+            </div>
+          </article>
+
+          <article class="creator-card creator-theme-gr8">
+            <figure class="creator-portrait-stage">
+              <div class="creator-sprite creator-sprite-jasmin" role="img" aria-label="Pixel-art portrait ni Jasmin A. Sacapulo"></div>
+              <figcaption class="creator-grade-pill">Baitang 8</figcaption>
+            </figure>
+            <div class="creator-body">
+              <h3>Jasmin A. Sacapulo</h3>
+              <p class="creator-role">Tagapagbasa &bull; Baitang 8</p>
+              <p class="creator-bio">Tagapagbasa at May-akda ng Modyul sa Baitang 8</p>
+            </div>
+          </article>
+
+          <article class="creator-card creator-theme-gr9">
+            <figure class="creator-portrait-stage">
+              <div class="creator-sprite creator-sprite-angelica" role="img" aria-label="Pixel-art portrait ni Angelica Mae Angelo"></div>
+              <figcaption class="creator-grade-pill">Baitang 9</figcaption>
+            </figure>
+            <div class="creator-body">
+              <h3>Angelica Mae Angelo</h3>
+              <p class="creator-role">Tagapagbasa &bull; Baitang 9</p>
+              <p class="creator-bio">Tagapagbasa at May-akda ng Modyul sa Baitang 9</p>
+            </div>
+          </article>
+
+          <article class="creator-card creator-theme-gr9">
+            <figure class="creator-portrait-stage">
+              <div class="creator-sprite creator-sprite-lyka" role="img" aria-label="Pixel-art portrait ni Lyka Rosela Costales"></div>
+              <figcaption class="creator-grade-pill">Baitang 9</figcaption>
+            </figure>
+            <div class="creator-body">
+              <h3>Lyka Rosela Costales</h3>
+              <p class="creator-role">Tagapagbasa &bull; Baitang 9</p>
+              <p class="creator-bio">Tagapagbasa at May-akda ng Modyul sa Baitang 9</p>
+            </div>
+          </article>
+
+          <article class="creator-card creator-theme-gr10">
+            <figure class="creator-portrait-stage">
+              <div class="creator-sprite creator-sprite-kharylle" role="img" aria-label="Pixel-art portrait ni Kharylle Calventas"></div>
+              <figcaption class="creator-grade-pill">Baitang 10</figcaption>
+            </figure>
+            <div class="creator-body">
+              <h3>Kharylle Calventas</h3>
+              <p class="creator-role">Tagapagbasa &bull; Baitang 10</p>
+              <p class="creator-bio">Tagapagbasa at May-akda ng Modyul sa Baitang 10</p>
+            </div>
+          </article>
+
+          <article class="creator-card creator-theme-gr10">
+            <figure class="creator-portrait-stage">
+              <div class="creator-sprite creator-sprite-hannah" role="img" aria-label="Pixel-art portrait ni Hannah Eliza Cumlat"></div>
+              <figcaption class="creator-grade-pill">Baitang 10</figcaption>
+            </figure>
+            <div class="creator-body">
+              <h3>Hannah Eliza Cumlat</h3>
+              <p class="creator-role">Tagapagbasa &bull; Baitang 10</p>
+              <p class="creator-bio">Tagapagbasa at May-akda ng Modyul sa Baitang 10</p>
+            </div>
+          </article>
+        </div>
+      </section>
     </main>
 
     <footer class="folio-footer">
-      <p><strong>SintAklat-sanayan</strong> &bull; Masayang Modyul sa Filipino para sa Junior High School (Baitang 7&ndash;10)</p>
+      <p><strong>SintAklat-sanayan</strong> &bull; Masayang Modyul sa Filipino para sa Junior High School (Baitang 7&ndash;10) &bull; <button type="button" class="footer-about-link" onclick="openAboutView()">Tungkol sa Amin</button></p>
     </footer>
 
   </div>
@@ -698,7 +797,7 @@
     <span id="quizToastText" class="quiz-toast-text"></span>
   </div>
 
-  <script src="js/modules_data.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/modules_data.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>
