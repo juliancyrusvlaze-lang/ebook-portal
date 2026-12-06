@@ -480,10 +480,11 @@ function getGradeQuizState(gradeName) {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     return {
       selections: (raw.selections && typeof raw.selections === "object") ? { ...raw.selections } : {},
-      finished: Boolean(raw.finished)
+      finished: Boolean(raw.finished),
+      resultRecord: (raw.resultRecord && typeof raw.resultRecord === "object") ? { ...raw.resultRecord } : null
     };
   }
-  return { selections: {}, finished: false };
+  return { selections: {}, finished: false, resultRecord: null };
 }
 
 function saveGradeQuizState(gradeName, state) {
@@ -573,6 +574,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initVolumeControls();
   initInstructorAvatar();
   initPwaSupport();
+  initTeacherModeControls();
 
   const lectureScrollPane = document.getElementById("lecturePaneScroll");
   if (lectureScrollPane) {
@@ -712,6 +714,18 @@ function openGrade(gradeName) {
   }
 
   document.getElementById("dashboardView").classList.add("hidden");
+  const aboutView = document.getElementById("aboutView");
+  if (aboutView) aboutView.classList.add("hidden");
+  const teacherView = document.getElementById("teacherView");
+  if (teacherView) teacherView.classList.add("hidden");
+  closeQrScannerModal();
+  const navAboutBtn = document.getElementById("navAboutBtn");
+  if (navAboutBtn) {
+    navAboutBtn.classList.remove("is-active");
+    navAboutBtn.removeAttribute("aria-current");
+  }
+  const teacherBtn = document.getElementById("teacherModeBtn");
+  if (teacherBtn) teacherBtn.classList.remove("is-active");
   document.getElementById("moduleView").classList.remove("hidden");
   document.getElementById("currentGradeTitle").textContent = formatGradeLabel(gradeName);
 
@@ -729,10 +743,46 @@ function openGrade(gradeName) {
 
 function goBack() {
   pauseVoice();
+  stopQuizFeedbackVoice();
   hideQuizFeedbackToast();
+  closeQrScannerModal();
   document.getElementById("moduleView").classList.add("hidden");
+  const aboutView = document.getElementById("aboutView");
+  if (aboutView) aboutView.classList.add("hidden");
+  const teacherView = document.getElementById("teacherView");
+  if (teacherView) teacherView.classList.add("hidden");
+  const navAboutBtn = document.getElementById("navAboutBtn");
+  if (navAboutBtn) {
+    navAboutBtn.classList.remove("is-active");
+    navAboutBtn.removeAttribute("aria-current");
+  }
+  const teacherBtn = document.getElementById("teacherModeBtn");
+  if (teacherBtn) teacherBtn.classList.remove("is-active");
   document.getElementById("dashboardView").classList.remove("hidden");
   refreshDashboardCards();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openAboutView() {
+  pauseVoice();
+  stopQuizFeedbackVoice();
+  hideQuizFeedbackToast();
+  closeQrScannerModal();
+  const dash = document.getElementById("dashboardView");
+  const mod = document.getElementById("moduleView");
+  const teacherView = document.getElementById("teacherView");
+  const aboutView = document.getElementById("aboutView");
+  if (dash) dash.classList.add("hidden");
+  if (mod) mod.classList.add("hidden");
+  if (teacherView) teacherView.classList.add("hidden");
+  if (aboutView) aboutView.classList.remove("hidden");
+  const teacherBtn = document.getElementById("teacherModeBtn");
+  if (teacherBtn) teacherBtn.classList.remove("is-active");
+  const navAboutBtn = document.getElementById("navAboutBtn");
+  if (navAboutBtn) {
+    navAboutBtn.classList.add("is-active");
+    navAboutBtn.setAttribute("aria-current", "page");
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -3423,7 +3473,7 @@ function computeQuizResults(quizSections, selections) {
   return { totalItems, totalCorrect, wrongCount, unansweredCount, pct, sectionStats };
 }
 
-function renderQuizResultSummary(results) {
+function renderQuizResultSummary(results, resultRecord = null) {
   const summaryEl = document.getElementById("quizResultSummary");
   if (!summaryEl) return;
 
@@ -3507,6 +3557,43 @@ function renderQuizResultSummary(results) {
   });
   summaryEl.appendChild(chips);
 
+  const recordForQr = resultRecord || {
+    name: loadStudentProfile().name || "Mag-aaral",
+    section: loadStudentProfile().section || "Walang Seksyon",
+    grade: formatGradeLabel(currentGrade),
+    score: results.totalCorrect,
+    total: results.totalItems,
+    percentage: results.pct,
+    timestamp: Date.now()
+  };
+
+  if (typeof window !== "undefined" && typeof window.qrcode === "function") {
+    const qrFigure = document.createElement("figure");
+    qrFigure.className = "result-qr-figure";
+
+    const qrMeta = document.createElement("p");
+    qrMeta.className = "result-qr-meta";
+    qrMeta.textContent = `${recordForQr.name} • ${recordForQr.section}`;
+
+    const qrCanvas = document.createElement("canvas");
+    qrCanvas.className = "result-qr-canvas";
+    qrCanvas.width = 176;
+    qrCanvas.height = 176;
+    qrCanvas.setAttribute("aria-label", `QR Code ng iskor para kay ${recordForQr.name}`);
+
+    const qrPayload = buildStudentQrPayload(recordForQr);
+    renderQrCodeToCanvas(qrCanvas, qrPayload);
+
+    const qrCap = document.createElement("figcaption");
+    qrCap.className = "result-qr-caption";
+    qrCap.textContent = "Ipakita ang QR code na ito sa iyong guro upang maitala ang iyong iskor.";
+
+    qrFigure.appendChild(qrMeta);
+    qrFigure.appendChild(qrCanvas);
+    qrFigure.appendChild(qrCap);
+    summaryEl.appendChild(qrFigure);
+  }
+
   const retakeBtn = document.createElement("button");
   retakeBtn.type = "button";
   retakeBtn.className = "result-retake-btn";
@@ -3520,16 +3607,9 @@ function finishQuiz() {
   const quizSections = (gradeObj && Array.isArray(gradeObj.quizSections)) ? gradeObj.quizSections : [];
   if (quizSections.length === 0) return;
 
-  const state = getGradeQuizState(currentGrade);
-  state.finished = true;
-  saveGradeQuizState(currentGrade, state);
-
-  const results = computeQuizResults(quizSections, state.selections);
-  loadExercises();
-
-  playQuizFeedbackChime(results.pct >= 75);
-
-  scrollToQuizSummary();
+  stopQuizFeedbackVoice();
+  hideQuizFeedbackToast();
+  openStudentInfoModal();
 }
 
 function loadExercises() {
@@ -3613,7 +3693,7 @@ function loadExercises() {
   }
 
   if (isFinished && results) {
-    renderQuizResultSummary(results);
+    renderQuizResultSummary(results, state.resultRecord || null);
   } else if (summaryEl) {
     summaryEl.classList.add("hidden");
     summaryEl.innerHTML = "";
@@ -3968,4 +4048,781 @@ function setInstructorTalking(isTalking) {
       }
     }, 110);
   }
+}
+
+// ============================================================================
+// STUDENT SCORE QR RECORDING & PIN-LOCKED TEACHER MODE
+// ============================================================================
+const STUDENT_PROFILE_STORAGE_KEY = "sintaklat_student_profile";
+const SCORES_STORAGE_KEY = "sintaklat_scores";
+const TEACHER_PIN_STORAGE_KEY = "sintaklat_teacher_pin";
+const DEFAULT_TEACHER_PIN = "2026";
+
+let qrScannerStream = null;
+let qrScannerRafId = null;
+let qrBarcodeDetector = null;
+let lastScannedQrText = "";
+let lastScannedQrAt = 0;
+
+function loadStudentProfile() {
+  try {
+    const raw = localStorage.getItem(STUDENT_PROFILE_STORAGE_KEY);
+    if (!raw) return { name: "", section: "" };
+    const parsed = JSON.parse(raw);
+    return {
+      name: String(parsed.name || "").trim(),
+      section: String(parsed.section || "").trim()
+    };
+  } catch (e) {
+    return { name: "", section: "" };
+  }
+}
+
+function saveStudentProfile(name, section) {
+  try {
+    localStorage.setItem(
+      STUDENT_PROFILE_STORAGE_KEY,
+      JSON.stringify({ name: String(name || "").trim(), section: String(section || "").trim() })
+    );
+  } catch (e) {}
+}
+
+function loadAllScoreRecords() {
+  try {
+    const raw = localStorage.getItem(SCORES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveAllScoreRecords(records) {
+  try {
+    localStorage.setItem(SCORES_STORAGE_KEY, JSON.stringify(records));
+  } catch (e) {}
+}
+
+function makeScoreRecordId(name, section, grade, score, total, timestamp) {
+  const raw = `${String(name).toLowerCase()}|${String(section).toLowerCase()}|${grade}|${score}/${total}|${timestamp}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `sk_${(h >>> 0).toString(36)}_${Number(timestamp).toString(36)}`;
+}
+
+function addScoreRecordIfUnique(record) {
+  const list = loadAllScoreRecords();
+  const normName = String(record.name || "").trim().toLowerCase();
+  const normSection = String(record.section || "").trim().toLowerCase();
+  const tsNum = Number(record.timestamp) || Date.now();
+  const id = record.id || makeScoreRecordId(record.name, record.section, record.grade, record.score, record.total, tsNum);
+
+  const duplicate = list.some(item => {
+    if (item.id && item.id === id) return true;
+    return (
+      String(item.name || "").trim().toLowerCase() === normName &&
+      String(item.section || "").trim().toLowerCase() === normSection &&
+      String(item.grade || "") === String(record.grade || "") &&
+      Number(item.score) === Number(record.score) &&
+      Number(item.total) === Number(record.total) &&
+      Math.abs((Number(item.timestamp) || 0) - tsNum) < 2000
+    );
+  });
+
+  if (duplicate) {
+    return { added: false, duplicate: true, record };
+  }
+
+  const normalized = {
+    id,
+    name: String(record.name || "").trim(),
+    section: String(record.section || "").trim(),
+    grade: String(record.grade || "").trim(),
+    score: Number(record.score) || 0,
+    total: Number(record.total) || 0,
+    percentage: typeof record.percentage === "number"
+      ? record.percentage
+      : (Number(record.total) > 0 ? Math.round((Number(record.score) / Number(record.total)) * 100) : 0),
+    timestamp: tsNum
+  };
+  list.push(normalized);
+  saveAllScoreRecords(list);
+  return { added: true, duplicate: false, record: normalized };
+}
+
+function getTeacherPin() {
+  try {
+    const saved = localStorage.getItem(TEACHER_PIN_STORAGE_KEY);
+    if (saved && saved.trim().length >= 4) return saved.trim();
+  } catch (e) {}
+  return DEFAULT_TEACHER_PIN;
+}
+
+function setTeacherPin(newPin) {
+  try {
+    localStorage.setItem(TEACHER_PIN_STORAGE_KEY, String(newPin || "").trim());
+  } catch (e) {}
+}
+
+function buildStudentQrPayload(record) {
+  return JSON.stringify({
+    n: String(record.name || "").trim(),
+    s: String(record.section || "").trim(),
+    g: String(record.grade || "").trim(),
+    sc: Number(record.score) || 0,
+    t: Number(record.total) || 0,
+    ts: Number(record.timestamp) || Date.now()
+  });
+}
+
+function renderQrCodeToCanvas(canvasEl, payloadString) {
+  if (!canvasEl || typeof window === "undefined" || typeof window.qrcode !== "function") return;
+  try {
+    const utf8Binary = unescape(encodeURIComponent(String(payloadString || "")));
+    const qr = window.qrcode(0, "M");
+    qr.addData(utf8Binary, "Byte");
+    qr.make();
+
+    const moduleCount = qr.getModuleCount();
+    const quietModules = 3;
+    const sizePx = 176;
+    canvasEl.width = sizePx;
+    canvasEl.height = sizePx;
+
+    const ctx = canvasEl.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, sizePx, sizePx);
+
+    const totalModules = moduleCount + quietModules * 2;
+    const cell = sizePx / totalModules;
+    ctx.fillStyle = "#1e293b";
+    for (let r = 0; r < moduleCount; r++) {
+      for (let c = 0; c < moduleCount; c++) {
+        if (qr.isDark(r, c)) {
+          const x = Math.floor((c + quietModules) * cell);
+          const y = Math.floor((r + quietModules) * cell);
+          const w = Math.ceil((c + quietModules + 1) * cell) - x;
+          const h = Math.ceil((r + quietModules + 1) * cell) - y;
+          ctx.fillRect(x, y, w, h);
+        }
+      }
+    }
+  } catch (e) {}
+}
+
+function openStudentInfoModal() {
+  const modal = document.getElementById("studentInfoModal");
+  const nameInput = document.getElementById("studentNameInput");
+  const secInput = document.getElementById("studentSectionInput");
+  const errEl = document.getElementById("studentInfoError");
+  if (!modal) return;
+
+  const profile = loadStudentProfile();
+  if (nameInput) nameInput.value = profile.name || "";
+  if (secInput) secInput.value = profile.section || "";
+  if (errEl) errEl.textContent = "";
+
+  modal.classList.remove("hidden");
+  if (nameInput && !nameInput.value) {
+    nameInput.focus();
+  } else if (secInput && !secInput.value) {
+    secInput.focus();
+  } else if (nameInput) {
+    nameInput.focus();
+  }
+}
+
+function closeStudentInfoModal() {
+  const modal = document.getElementById("studentInfoModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function submitStudentQuizInfo(event) {
+  if (event) event.preventDefault();
+  const nameInput = document.getElementById("studentNameInput");
+  const secInput = document.getElementById("studentSectionInput");
+  const errEl = document.getElementById("studentInfoError");
+
+  const name = nameInput ? nameInput.value.trim() : "";
+  const section = secInput ? secInput.value.trim() : "";
+
+  if (!name || !section) {
+    if (errEl) errEl.textContent = "Pakilagay ang iyong Buong Pangalan at Seksyon bago magpatuloy.";
+    return;
+  }
+
+  const gradeObj = modulesData[currentGrade];
+  const quizSections = (gradeObj && Array.isArray(gradeObj.quizSections)) ? gradeObj.quizSections : [];
+  if (quizSections.length === 0) {
+    closeStudentInfoModal();
+    return;
+  }
+
+  saveStudentProfile(name, section);
+
+  const state = getGradeQuizState(currentGrade);
+  const results = computeQuizResults(quizSections, state.selections);
+  const ts = Date.now();
+  const gradeLabel = formatGradeLabel(currentGrade);
+  const record = {
+    id: makeScoreRecordId(name, section, gradeLabel, results.totalCorrect, results.totalItems, ts),
+    name,
+    section,
+    grade: gradeLabel,
+    score: results.totalCorrect,
+    total: results.totalItems,
+    percentage: results.pct,
+    timestamp: ts
+  };
+
+  addScoreRecordIfUnique(record);
+  state.finished = true;
+  state.resultRecord = record;
+  saveGradeQuizState(currentGrade, state);
+
+  closeStudentInfoModal();
+  loadExercises();
+  playQuizFeedbackChime(results.pct >= 75);
+  scrollToQuizSummary();
+}
+
+function openTeacherPinModal() {
+  const modal = document.getElementById("teacherPinModal");
+  const pinInput = document.getElementById("teacherPinInput");
+  const errEl = document.getElementById("teacherPinError");
+  if (!modal) return;
+  if (pinInput) pinInput.value = "";
+  if (errEl) errEl.textContent = "";
+  modal.classList.remove("hidden");
+  if (pinInput) pinInput.focus();
+}
+
+function closeTeacherPinModal() {
+  const modal = document.getElementById("teacherPinModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function submitTeacherPin(event) {
+  if (event) event.preventDefault();
+  const pinInput = document.getElementById("teacherPinInput");
+  const errEl = document.getElementById("teacherPinError");
+  const entered = pinInput ? pinInput.value.trim() : "";
+  if (entered !== getTeacherPin()) {
+    if (errEl) errEl.textContent = "Maling PIN. Pakisubukan muli.";
+    if (pinInput) {
+      pinInput.focus();
+      pinInput.select();
+    }
+    return;
+  }
+  closeTeacherPinModal();
+  openTeacherView();
+}
+
+function openTeacherView() {
+  pauseVoice();
+  stopQuizFeedbackVoice();
+  hideQuizFeedbackToast();
+  closeQrScannerModal();
+
+  const dash = document.getElementById("dashboardView");
+  const mod = document.getElementById("moduleView");
+  const aboutView = document.getElementById("aboutView");
+  const teacherView = document.getElementById("teacherView");
+  if (dash) dash.classList.add("hidden");
+  if (mod) mod.classList.add("hidden");
+  if (aboutView) aboutView.classList.add("hidden");
+  if (teacherView) teacherView.classList.remove("hidden");
+
+  const navAboutBtn = document.getElementById("navAboutBtn");
+  if (navAboutBtn) {
+    navAboutBtn.classList.remove("is-active");
+    navAboutBtn.removeAttribute("aria-current");
+  }
+  const teacherBtn = document.getElementById("teacherModeBtn");
+  if (teacherBtn) teacherBtn.classList.add("is-active");
+
+  toggleChangePinPanel(false);
+  populateTeacherSectionFilter();
+  renderTeacherDashboard();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function formatScoreTimestamp(ts) {
+  try {
+    return new Date(Number(ts) || Date.now()).toLocaleString("en-PH", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  } catch (e) {
+    return new Date(Number(ts) || Date.now()).toISOString();
+  }
+}
+
+function populateTeacherSectionFilter() {
+  const secSelect = document.getElementById("teacherSectionFilter");
+  if (!secSelect) return;
+  const previous = secSelect.value || "ALL";
+  const gradeSelect = document.getElementById("teacherGradeFilter");
+  const gradeFilter = gradeSelect ? gradeSelect.value : "ALL";
+  const records = loadAllScoreRecords();
+
+  const sectionsMap = new Map();
+  records.forEach(r => {
+    if (gradeFilter !== "ALL" && r.grade !== gradeFilter) return;
+    const raw = String(r.section || "").trim();
+    if (!raw) return;
+    const key = raw.toLowerCase();
+    if (!sectionsMap.has(key)) sectionsMap.set(key, raw);
+  });
+
+  secSelect.innerHTML = "";
+  const allOpt = document.createElement("option");
+  allOpt.value = "ALL";
+  allOpt.textContent = "Lahat ng Seksyon";
+  secSelect.appendChild(allOpt);
+
+  Array.from(sectionsMap.values())
+    .sort((a, b) => a.localeCompare(b))
+    .forEach(secName => {
+      const opt = document.createElement("option");
+      opt.value = secName;
+      opt.textContent = secName;
+      secSelect.appendChild(opt);
+    });
+
+  if (Array.from(secSelect.options).some(o => o.value === previous)) {
+    secSelect.value = previous;
+  } else {
+    secSelect.value = "ALL";
+  }
+}
+
+function getFilteredTeacherScores() {
+  const gradeEl = document.getElementById("teacherGradeFilter");
+  const secEl = document.getElementById("teacherSectionFilter");
+  const searchEl = document.getElementById("teacherSearchInput");
+
+  const gradeFilter = gradeEl ? gradeEl.value : "ALL";
+  const secFilter = secEl ? secEl.value : "ALL";
+  const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+
+  return loadAllScoreRecords()
+    .filter(r => {
+      if (gradeFilter !== "ALL" && r.grade !== gradeFilter) return false;
+      if (secFilter !== "ALL" && String(r.section || "").trim().toLowerCase() !== secFilter.toLowerCase()) return false;
+      if (query) {
+        const hay = `${r.name || ""} ${r.section || ""} ${r.grade || ""}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+}
+
+function renderTeacherDashboard() {
+  const rows = getFilteredTeacherScores();
+  const tbody = document.getElementById("teacherScoreTableBody");
+  const emptyEl = document.getElementById("teacherEmptyState");
+  const statTotal = document.getElementById("teacherStatTotal");
+  const statAvg = document.getElementById("teacherStatAvg");
+  const statHigh = document.getElementById("teacherStatHigh");
+
+  if (statTotal) statTotal.textContent = String(rows.length);
+  if (statAvg) {
+    const avg = rows.length > 0
+      ? Math.round(rows.reduce((sum, r) => sum + (Number(r.percentage) || 0), 0) / rows.length)
+      : 0;
+    statAvg.textContent = `${avg}%`;
+  }
+  if (statHigh) {
+    if (rows.length > 0) {
+      let best = rows[0];
+      rows.forEach(r => {
+        if ((Number(r.percentage) || 0) > (Number(best.percentage) || 0)) best = r;
+      });
+      statHigh.textContent = `${best.score} / ${best.total}`;
+    } else {
+      statHigh.textContent = "0 / 0";
+    }
+  }
+
+  if (!tbody) return;
+  tbody.innerHTML = "";
+
+  if (rows.length === 0) {
+    if (emptyEl) emptyEl.classList.remove("hidden");
+    return;
+  }
+  if (emptyEl) emptyEl.classList.add("hidden");
+
+  rows.forEach((r, idx) => {
+    const tr = document.createElement("tr");
+
+    const tdNum = document.createElement("td");
+    tdNum.textContent = String(idx + 1);
+
+    const tdName = document.createElement("td");
+    tdName.textContent = r.name || "-";
+
+    const tdSec = document.createElement("td");
+    tdSec.textContent = r.section || "-";
+
+    const tdGrade = document.createElement("td");
+    const gradeBadge = document.createElement("span");
+    gradeBadge.className = "teacher-grade-badge";
+    gradeBadge.textContent = r.grade || "-";
+    tdGrade.appendChild(gradeBadge);
+
+    const tdScore = document.createElement("td");
+    tdScore.textContent = `${r.score} / ${r.total}`;
+
+    const tdPct = document.createElement("td");
+    const pctBadge = document.createElement("span");
+    pctBadge.className = `teacher-pct-badge ${(Number(r.percentage) || 0) >= 75 ? "is-pass" : "is-retry"}`;
+    pctBadge.textContent = `${r.percentage}%`;
+    tdPct.appendChild(pctBadge);
+
+    const tdDate = document.createElement("td");
+    tdDate.textContent = formatScoreTimestamp(r.timestamp);
+
+    tr.appendChild(tdNum);
+    tr.appendChild(tdName);
+    tr.appendChild(tdSec);
+    tr.appendChild(tdGrade);
+    tr.appendChild(tdScore);
+    tr.appendChild(tdPct);
+    tr.appendChild(tdDate);
+    tbody.appendChild(tr);
+  });
+}
+
+function escapeCsvCell(val) {
+  const s = String(val === undefined || val === null ? "" : val);
+  if (/[",\r\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+function buildTeacherCsvString(records, gradeFilter = "ALL") {
+  const header = ["Buong Pangalan", "Seksyon", "Baitang", "Iskor", "Kabuuan", "Porsiyento", "Petsa at Oras"];
+  const lines = [header.map(escapeCsvCell).join(",")];
+  records.forEach(r => {
+    lines.push([
+      r.name,
+      r.section,
+      r.grade,
+      r.score,
+      r.total,
+      `${r.percentage}%`,
+      formatScoreTimestamp(r.timestamp)
+    ].map(escapeCsvCell).join(","));
+  });
+  const suffix = gradeFilter === "ALL" ? "Lahat" : gradeFilter.replace(/\s+/g, "");
+  return {
+    filename: `SintAklat_Scores_${suffix}.csv`,
+    content: "\uFEFF" + lines.join("\r\n")
+  };
+}
+
+function exportTeacherScoresCsv() {
+  const rows = getFilteredTeacherScores();
+  if (rows.length === 0) {
+    showQuizFeedbackToast("Walang talang ma-eexport sa napiling salaan.", "incorrect", 0);
+    return;
+  }
+  const gradeEl = document.getElementById("teacherGradeFilter");
+  const gradeFilter = gradeEl ? gradeEl.value : "ALL";
+  const csv = buildTeacherCsvString(rows, gradeFilter);
+
+  const blob = new Blob([csv.content], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = csv.filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showQuizFeedbackToast(`Na-export ang ${rows.length} tala sa ${csv.filename}`, "correct", 0);
+}
+
+function toggleChangePinPanel(forceShow = null) {
+  const panel = document.getElementById("changePinPanel");
+  if (!panel) return;
+  const shouldShow = forceShow === null ? panel.classList.contains("hidden") : Boolean(forceShow);
+  panel.classList.toggle("hidden", !shouldShow);
+  const msgEl = document.getElementById("changePinMsg");
+  if (msgEl) {
+    msgEl.textContent = "";
+    msgEl.classList.remove("is-error", "is-success");
+  }
+  if (shouldShow) {
+    ["currentPinInput", "newPinInput", "confirmPinInput"].forEach(id => {
+      const inp = document.getElementById(id);
+      if (inp) inp.value = "";
+    });
+    const curInp = document.getElementById("currentPinInput");
+    if (curInp) curInp.focus();
+  }
+}
+
+function submitChangeTeacherPin(event) {
+  if (event) event.preventDefault();
+  const curVal = (document.getElementById("currentPinInput")?.value || "").trim();
+  const newVal = (document.getElementById("newPinInput")?.value || "").trim();
+  const confVal = (document.getElementById("confirmPinInput")?.value || "").trim();
+  const msgEl = document.getElementById("changePinMsg");
+
+  const setMsg = (txt, ok) => {
+    if (!msgEl) return;
+    msgEl.textContent = txt;
+    msgEl.classList.toggle("is-success", Boolean(ok));
+    msgEl.classList.toggle("is-error", !ok);
+  };
+
+  if (curVal !== getTeacherPin()) {
+    setMsg("Mali ang kasalukuyang PIN.", false);
+    return;
+  }
+  if (newVal.length < 4 || newVal.length > 8) {
+    setMsg("Ang bagong PIN ay dapat may 4 hanggang 8 karakter.", false);
+    return;
+  }
+  if (newVal !== confVal) {
+    setMsg("Hindi tugma ang inulit na bagong PIN.", false);
+    return;
+  }
+
+  setTeacherPin(newVal);
+  setMsg("Matagumpay na napalitan ang PIN!", true);
+  showQuizFeedbackToast("Napalitan na ang Teacher PIN.", "correct", 0);
+  setTimeout(() => toggleChangePinPanel(false), 900);
+}
+
+function openClearScoresModal() {
+  const modal = document.getElementById("clearScoresModal");
+  const promptEl = document.getElementById("clearScoresPrompt");
+  const step1 = document.getElementById("clearStep1Btn");
+  const step2 = document.getElementById("clearStep2Btn");
+  if (!modal) return;
+  if (promptEl) promptEl.textContent = "Sigurado ka bang nais mong burahin ang lahat ng nakatalang iskor?";
+  if (step1) step1.classList.remove("hidden");
+  if (step2) step2.classList.add("hidden");
+  modal.classList.remove("hidden");
+}
+
+function advanceClearScoresConfirm() {
+  const promptEl = document.getElementById("clearScoresPrompt");
+  const step1 = document.getElementById("clearStep1Btn");
+  const step2 = document.getElementById("clearStep2Btn");
+  if (promptEl) promptEl.textContent = "Huling Kumpirmasyon: Mabubura nang permanente ang lahat ng iskor sa device na ito.";
+  if (step1) step1.classList.add("hidden");
+  if (step2) step2.classList.remove("hidden");
+}
+
+function closeClearScoresModal() {
+  const modal = document.getElementById("clearScoresModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function confirmClearAllScores() {
+  saveAllScoreRecords([]);
+  closeClearScoresModal();
+  populateTeacherSectionFilter();
+  renderTeacherDashboard();
+  showQuizFeedbackToast("Nabura na ang lahat ng tala.", "correct", 0);
+}
+
+function parseScannedStudentQr(rawText) {
+  try {
+    const obj = JSON.parse(String(rawText || "").trim());
+    if (!obj || typeof obj !== "object") return null;
+    const name = String(obj.n || obj.name || "").trim();
+    const section = String(obj.s || obj.section || "").trim();
+    const grade = String(obj.g || obj.grade || "").trim();
+    const score = Number(obj.sc !== undefined ? obj.sc : obj.score);
+    const total = Number(obj.t !== undefined ? obj.t : obj.total);
+    const ts = Number(obj.ts !== undefined ? obj.ts : obj.timestamp) || Date.now();
+    if (!name || !section || !grade || isNaN(score) || isNaN(total) || total <= 0) {
+      return null;
+    }
+    return {
+      id: makeScoreRecordId(name, section, grade, score, total, ts),
+      name,
+      section,
+      grade,
+      score,
+      total,
+      percentage: Math.round((score / total) * 100),
+      timestamp: ts
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function handleDecodedQrPayload(rawText) {
+  const now = Date.now();
+  if (rawText === lastScannedQrText && now - lastScannedQrAt < 1800) {
+    return false;
+  }
+  const parsed = parseScannedStudentQr(rawText);
+  if (!parsed) return false;
+
+  lastScannedQrText = rawText;
+  lastScannedQrAt = now;
+
+  const statusEl = document.getElementById("qrScannerStatus");
+  const outcome = addScoreRecordIfUnique(parsed);
+  if (outcome.added) {
+    populateTeacherSectionFilter();
+    renderTeacherDashboard();
+    if (statusEl) statusEl.textContent = `Naitala: ${parsed.name} (${parsed.score}/${parsed.total})`;
+    showQuizFeedbackToast(`Naitala ang iskor ni ${parsed.name} (${parsed.score}/${parsed.total})`, "correct", 0);
+  } else {
+    if (statusEl) statusEl.textContent = `Naitala na dati ang QR ni ${parsed.name}.`;
+    showQuizFeedbackToast(`Naitala na ang QR ni ${parsed.name} dati.`, "streak", 0);
+  }
+  return true;
+}
+
+async function openQrScannerModal() {
+  const modal = document.getElementById("teacherQrScannerModal");
+  const videoEl = document.getElementById("qrScannerVideo");
+  const statusEl = document.getElementById("qrScannerStatus");
+  if (!modal || !videoEl) return;
+
+  modal.classList.remove("hidden");
+  lastScannedQrText = "";
+  lastScannedQrAt = 0;
+
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+    if (statusEl) statusEl.textContent = "Hindi sinusuportahan ang kamera sa browser o device na ito.";
+    return;
+  }
+
+  if (statusEl) statusEl.textContent = "Binubuksan ang kamera...";
+
+  try {
+    let stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+    } catch (primaryErr) {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+    qrScannerStream = stream;
+    videoEl.srcObject = stream;
+    await videoEl.play();
+    if (statusEl) statusEl.textContent = "Itutok ang kamera sa QR code ng mag-aaral...";
+
+    if (!qrBarcodeDetector && typeof window.BarcodeDetector === "function") {
+      try {
+        qrBarcodeDetector = new window.BarcodeDetector({ formats: ["qr_code"] });
+      } catch (e) {
+        qrBarcodeDetector = null;
+      }
+    }
+
+    const canvasEl = document.getElementById("qrScannerCanvas");
+    const canvasCtx = canvasEl ? canvasEl.getContext("2d", { willReadFrequently: true }) : null;
+
+    const scanFrame = async () => {
+      if (!qrScannerStream) return;
+      if (videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+        try {
+          if (qrBarcodeDetector) {
+            const barcodes = await qrBarcodeDetector.detect(videoEl);
+            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+              handleDecodedQrPayload(barcodes[0].rawValue);
+            }
+          } else if (canvasEl && canvasCtx && typeof window.jsQR === "function") {
+            const targetW = Math.min(640, videoEl.videoWidth);
+            const scale = targetW / videoEl.videoWidth;
+            const targetH = Math.max(1, Math.round(videoEl.videoHeight * scale));
+            canvasEl.width = targetW;
+            canvasEl.height = targetH;
+            canvasCtx.drawImage(videoEl, 0, 0, targetW, targetH);
+            const imgData = canvasCtx.getImageData(0, 0, targetW, targetH);
+            const decoded = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+            if (decoded && decoded.data) {
+              handleDecodedQrPayload(decoded.data);
+            }
+          }
+        } catch (e) {}
+      }
+      if (qrScannerStream && typeof requestAnimationFrame === "function") {
+        qrScannerRafId = requestAnimationFrame(scanFrame);
+      }
+    };
+
+    if (typeof requestAnimationFrame === "function") {
+      qrScannerRafId = requestAnimationFrame(scanFrame);
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.textContent = "Hindi mabuksan ang kamera. Pakisuri ang pahintulot sa kamera ng device.";
+    }
+  }
+}
+
+function closeQrScannerModal() {
+  if (qrScannerRafId !== null && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(qrScannerRafId);
+    qrScannerRafId = null;
+  }
+  if (qrScannerStream) {
+    try {
+      qrScannerStream.getTracks().forEach(track => track.stop());
+    } catch (e) {}
+    qrScannerStream = null;
+  }
+  const videoEl = document.getElementById("qrScannerVideo");
+  if (videoEl) {
+    try {
+      videoEl.pause();
+      videoEl.srcObject = null;
+    } catch (e) {}
+  }
+  const modal = document.getElementById("teacherQrScannerModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function initTeacherModeControls() {
+  const gradeEl = document.getElementById("teacherGradeFilter");
+  const secEl = document.getElementById("teacherSectionFilter");
+  const searchEl = document.getElementById("teacherSearchInput");
+
+  if (gradeEl) {
+    gradeEl.addEventListener("change", () => {
+      populateTeacherSectionFilter();
+      renderTeacherDashboard();
+    });
+  }
+  if (secEl) {
+    secEl.addEventListener("change", () => renderTeacherDashboard());
+  }
+  if (searchEl) {
+    searchEl.addEventListener("input", () => renderTeacherDashboard());
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    closeStudentInfoModal();
+    closeTeacherPinModal();
+    closeQrScannerModal();
+    closeClearScoresModal();
+  });
 }

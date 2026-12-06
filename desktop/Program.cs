@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("SintAklat-sanayan - Interaktibong Aklat at Sanayan sa Filipino (Baitang 7-10)")]
 [assembly: AssemblyCompany("SintAklat-sanayan")]
 [assembly: AssemblyProduct("SintAklat-sanayan Desktop")]
-[assembly: AssemblyVersion("1.0.2.0")]
-[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyFileVersion("1.0.3.0")]
 
 namespace SintAklatSanayan
 {
@@ -38,8 +38,12 @@ namespace SintAklatSanayan
                     ExtractEmbeddedResource("app.js", Path.Combine(appDataDir, "js", "app.js"));
                     ExtractEmbeddedResource("modules_data.js", Path.Combine(appDataDir, "js", "modules_data.js"));
                     ExtractEmbeddedResource("favicon.png", Path.Combine(appDataDir, "assets", "favicon.png"));
+                    ExtractEmbeddedResource("icon-192.png", Path.Combine(appDataDir, "assets", "icon-192.png"));
                     ExtractEmbeddedResource("icon.png", Path.Combine(appDataDir, "assets", "icon.png"));
                     ExtractEmbeddedResource("characters_sprite.png", Path.Combine(appDataDir, "assets", "characters_sprite.png"));
+                    ExtractEmbeddedResource("manifest.json", Path.Combine(appDataDir, "manifest.json"));
+                    ExtractEmbeddedResource("vendor/qrcode.min.js", Path.Combine(appDataDir, "js", "vendor", "qrcode.min.js"));
+                    ExtractEmbeddedResource("vendor/jsQR.min.js", Path.Combine(appDataDir, "js", "vendor", "jsQR.min.js"));
 
                     foreach (string resName in Assembly.GetExecutingAssembly().GetManifestResourceNames())
                     {

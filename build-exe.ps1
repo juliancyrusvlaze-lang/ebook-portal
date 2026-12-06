@@ -247,10 +247,14 @@ $argsList = @(
     "/out:$tempExe",
     "/win32icon:$icoPath",
     "/resource:`"$(Join-Path $root 'index.html')`",index.html",
+    "/resource:`"$(Join-Path $root 'manifest.json')`",manifest.json",
     "/resource:`"$(Join-Path $root 'css\style.css')`",style.css",
     "/resource:`"$(Join-Path $root 'js\app.js')`",app.js",
     "/resource:`"$(Join-Path $root 'js\modules_data.js')`",modules_data.js",
+    "/resource:`"$(Join-Path $root 'js\vendor\qrcode.min.js')`",vendor/qrcode.min.js",
+    "/resource:`"$(Join-Path $root 'js\vendor\jsQR.min.js')`",vendor/jsQR.min.js",
     "/resource:`"$(Join-Path $assetsDir 'favicon.png')`",favicon.png",
+    "/resource:`"$(Join-Path $assetsDir 'icon-192.png')`",icon-192.png",
     "/resource:`"$iconAsset`",icon.png",
     "/resource:`"$spriteAsset`",characters_sprite.png"
 )
