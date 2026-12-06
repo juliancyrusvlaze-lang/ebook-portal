@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("SintAklat-sanayan - Interaktibong Aklat at Sanayan sa Filipino (Baitang 7-10)")]
 [assembly: AssemblyCompany("SintAklat-sanayan")]
 [assembly: AssemblyProduct("SintAklat-sanayan Desktop")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
 
 namespace SintAklatSanayan
 {

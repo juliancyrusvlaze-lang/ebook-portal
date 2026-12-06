@@ -7,8 +7,8 @@ android {
         applicationId "com.modyul.filipino"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 3
+        versionName "1.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!lectures:!feedback'
         }
     }
+    signingConfigs {
+        sintaklat {
+            storeFile file("sintaklat-dist.keystore")
+            storePassword System.getenv("SINTAKLAT_KEYSTORE_PASS") ?: "sintaklat2026"
+            keyAlias System.getenv("SINTAKLAT_KEY_ALIAS") ?: "sintaklat"
+            keyPassword System.getenv("SINTAKLAT_KEY_PASS") ?: "sintaklat2026"
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.sintaklat
+        }
         release {
+            signingConfig signingConfigs.sintaklat
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

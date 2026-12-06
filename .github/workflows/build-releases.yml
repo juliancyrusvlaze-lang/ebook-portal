@@ -64,13 +64,12 @@ jobs:
 
       - name: Sync web assets to Capacitor Android
         run: |
-          mkdir -p www/css www/js www/assets
-          cp index.html www/index.html
+          mkdir -p www/css www/js www/assets www/assets/audio/quiz
+          cp index.html manifest.json sw.js www/
           cp -r css/* www/css/
           cp -r js/* www/js/
-          cp assets/icon.png assets/favicon.png assets/characters_sprite.png assets/qr_code_* www/assets/
+          cp assets/icon.png assets/icon-192.png assets/favicon.png assets/characters_sprite.png assets/qr_code_* www/assets/
           if [ -d assets/audio/quiz ]; then
-            mkdir -p www/assets/audio/quiz
             cp assets/audio/quiz/*.mp3 www/assets/audio/quiz/
           fi
           if [ -d audio ]; then
@@ -79,17 +78,18 @@ jobs:
           fi
           npx cap copy android
 
-      - name: Build debug APK with Gradle
+      - name: Build signed release APK with Gradle
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Stage APK for upload
+      - name: Verify and stage signed APK for upload
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/SintAklat-sanayan.apk
+          cp android/app/build/outputs/apk/release/app-release.apk dist/SintAklat-sanayan.apk
           ls -lh dist/SintAklat-sanayan.apk
+          unzip -l dist/SintAklat-sanayan.apk | grep -E 'META-INF/.*\.(RSA|DSA|EC)|assets/public/assets/audio/quiz/'
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4

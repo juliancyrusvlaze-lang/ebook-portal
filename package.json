@@ -1,6 +1,6 @@
 {
   "name": "sintaklat-sanayan",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Offline Interactive Ebook Portal at Sanayan",
   "author": "Cyrus Vlaze M. Julian",
   "main": "main.js",
@@ -9,7 +9,7 @@
     "build:exe": "powershell -ExecutionPolicy Bypass -File ./build-exe.ps1",
     "build:setup": "electron-builder --win nsis --publish never",
     "dist": "electron-builder --win nsis --publish never",
-    "sync:web": "powershell -ExecutionPolicy Bypass -Command \"New-Item -ItemType Directory -Path www/css,www/js,www/assets,www/assets/audio/quiz -Force | Out-Null; Copy-Item -Path index.html -Destination www/index.html -Force; Copy-Item -Path css/* -Destination www/css/ -Recurse -Force; Copy-Item -Path js/* -Destination www/js/ -Recurse -Force; Copy-Item -Path assets/icon.png,assets/favicon.png,assets/characters_sprite.png,assets/qr_code_*.png,assets/qr_code_*.svg -Destination www/assets/ -Force; if (Test-Path assets/audio/quiz) { Copy-Item -Path assets/audio/quiz/*.mp3 -Destination www/assets/audio/quiz/ -Force }; if (Test-Path audio) { New-Item -ItemType Directory -Path www/audio -Force | Out-Null; Copy-Item -Path audio/* -Destination www/audio/ -Recurse -Force }\"",
+    "sync:web": "powershell -ExecutionPolicy Bypass -Command \"New-Item -ItemType Directory -Path www/css,www/js,www/assets,www/assets/audio/quiz -Force | Out-Null; Copy-Item -Path index.html,manifest.json,sw.js -Destination www/ -Force; Copy-Item -Path css/* -Destination www/css/ -Recurse -Force; Copy-Item -Path js/* -Destination www/js/ -Recurse -Force; Copy-Item -Path assets/icon.png,assets/icon-192.png,assets/favicon.png,assets/characters_sprite.png,assets/qr_code_*.png,assets/qr_code_*.svg -Destination www/assets/ -Force; if (Test-Path assets/audio/quiz) { Copy-Item -Path assets/audio/quiz/*.mp3 -Destination www/assets/audio/quiz/ -Force }; if (Test-Path audio) { New-Item -ItemType Directory -Path www/audio -Force | Out-Null; Copy-Item -Path audio/* -Destination www/audio/ -Recurse -Force }\"",
     "cap:copy": "npm run sync:web && npx cap copy android",
     "cap:sync": "npm run sync:web && npx cap sync android"
   },
@@ -41,11 +41,12 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
+      "allowElevation": false,
       "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "SintAklat-sanayan",
-      "uninstallDisplayName": "SintAklat-sanayan 1.0.0",
+      "uninstallDisplayName": "SintAklat-sanayan 1.0.2",
       "installerIcon": "desktop/app.ico",
       "uninstallerIcon": "desktop/app.ico",
       "installerHeaderIcon": "desktop/app.ico",
@@ -59,9 +60,12 @@
     "files": [
       "main.js",
       "index.html",
+      "manifest.json",
+      "sw.js",
       "css/**/*",
       "js/**/*",
       "assets/icon.png",
+      "assets/icon-192.png",
       "assets/favicon.png",
       "assets/characters_sprite.png",
       "assets/qr_code_exe.png",

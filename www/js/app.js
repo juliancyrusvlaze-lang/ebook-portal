@@ -510,11 +510,69 @@ function refreshDashboardCards() {
   });
 }
 
+function initPwaSupport() {
+  const isCapacitorNative = Boolean(
+    window.Capacitor &&
+    typeof window.Capacitor.isNativePlatform === "function" &&
+    window.Capacitor.isNativePlatform()
+  );
+  const isElectronEnv = typeof navigator !== "undefined" && /Electron/i.test(navigator.userAgent || "");
+  const isPwaProtocol =
+    window.location.protocol === "https:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
+  if ("serviceWorker" in navigator && !isCapacitorNative && !isElectronEnv && isPwaProtocol) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
+
+  const installBtn = document.getElementById("pwaInstallBtn");
+  if (!installBtn || isCapacitorNative || isElectronEnv) return;
+
+  const isStandalone =
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+  if (isStandalone) {
+    installBtn.classList.add("hidden");
+    return;
+  }
+
+  let deferredInstallPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn.classList.remove("hidden");
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    installBtn.disabled = true;
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        installBtn.classList.add("hidden");
+      }
+    } catch (e) {}
+    deferredInstallPrompt = null;
+    installBtn.disabled = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    installBtn.classList.add("hidden");
+  });
+}
+
 // Initialize Dashboard previews and Splash Loader on load
 document.addEventListener("DOMContentLoaded", () => {
   runSplashLoader();
   initVolumeControls();
   initInstructorAvatar();
+  initPwaSupport();
 
   const lectureScrollPane = document.getElementById("lecturePaneScroll");
   if (lectureScrollPane) {
@@ -966,13 +1024,7 @@ function buildLectureToc(sections) {
       setActiveLectureToc(sec.index, false, { blockIdx: sec.blockIdx, pageIdx: sec.pageIndex });
       if (isClipAudioMode && typeof sec.clipIndex === "number") {
         if (instructorAvatarState.isTalking) {
-          if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
-      const endIdx = flipPages.length - 1;
-      if (!isPageIndexVisible(endIdx)) {
-        goToFlipPage(endIdx, { animate: true, source: "audio" });
-      }
-    }
-    studentManualBrowseActive = false;
+          studentManualBrowseActive = false;
           updateAudioSyncBanner();
           playClipAt(sec.clipIndex, sec.start || 0);
         } else {
@@ -1002,13 +1054,7 @@ function buildLectureToc(sections) {
           captionEl.textContent = "Walang nakarekord na tinig sa bahaging ito.";
         }
       } else if (instructorAvatarState.isTalking) {
-        if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
-      const endIdx = flipPages.length - 1;
-      if (!isPageIndexVisible(endIdx)) {
-        goToFlipPage(endIdx, { animate: true, source: "audio" });
-      }
-    }
-    studentManualBrowseActive = false;
+        studentManualBrowseActive = false;
         updateAudioSyncBanner();
         seekAndPlay(sec.start);
       }
@@ -1590,12 +1636,6 @@ function toggleAutoFlip() {
     audioCurrentPageIndex >= 0 &&
     !isPageIndexVisible(audioCurrentPageIndex)
   ) {
-    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
-      const endIdx = flipPages.length - 1;
-      if (!isPageIndexVisible(endIdx)) {
-        goToFlipPage(endIdx, { animate: true, source: "audio" });
-      }
-    }
     studentManualBrowseActive = false;
     goToFlipPage(audioCurrentPageIndex, { animate: true, source: "resync" });
   }
@@ -1666,12 +1706,6 @@ function goToFlipPage(targetPageIdx, opts = {}) {
       studentManualBrowseActive = !audioInTarget;
     }
   } else if (source === "resync" || source === "audio" || source === "restart") {
-    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
-      const endIdx = flipPages.length - 1;
-      if (!isPageIndexVisible(endIdx)) {
-        goToFlipPage(endIdx, { animate: true, source: "audio" });
-      }
-    }
     studentManualBrowseActive = false;
   }
 
@@ -1806,12 +1840,6 @@ function syncFlipBookToAudioWord(wordEl) {
   audioCurrentPageIndex = pIdx;
 
   if (isPageIndexVisible(pIdx)) {
-    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
-      const endIdx = flipPages.length - 1;
-      if (!isPageIndexVisible(endIdx)) {
-        goToFlipPage(endIdx, { animate: true, source: "audio" });
-      }
-    }
     studentManualBrowseActive = false;
     updateAudioSyncBanner();
     scrollWordInsidePaneOnly(wordEl);
@@ -1878,6 +1906,14 @@ function initFlipBookControls() {
         flipBookStep(dx < 0 ? 1 : -1);
       }
     }, { passive: true });
+
+    stage.addEventListener("click", e => {
+      const wordEl = e.target && typeof e.target.closest === "function"
+        ? e.target.closest(".voice-word")
+        : null;
+      if (!wordEl) return;
+      handleVoiceWordClick(wordEl, e);
+    });
   }
 
   let resizeDebounce = null;
@@ -2338,71 +2374,88 @@ function createWordSpan(wordText, start, end) {
   span.textContent = wordText;
   span.dataset.start = start;
   span.dataset.end = end;
+  return span;
+}
 
-  span.addEventListener("click", () => {
-    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
-      const endIdx = flipPages.length - 1;
-      if (!isPageIndexVisible(endIdx)) {
-        goToFlipPage(endIdx, { animate: true, source: "audio" });
-      }
-    }
-    studentManualBrowseActive = false;
-    const pIdx = parseInt(span.dataset.pageIndex, 10);
-    if (!isNaN(pIdx)) {
-      audioCurrentPageIndex = pIdx;
-    }
-    const clickedBlock = span.closest(".lecture-block");
-    const clickedBlockIdx = clickedBlock && clickedBlock.dataset.blockIndex !== undefined
-      ? parseInt(clickedBlock.dataset.blockIndex, 10)
-      : NaN;
-    const clickedClipIdx = span.dataset.clipIndex !== undefined
-      ? parseInt(span.dataset.clipIndex, 10)
-      : NaN;
-    updateSpeakerCharacter(
-      currentGrade,
-      activeLectureSecIndex,
-      !isNaN(clickedBlockIdx)
-        ? { blockIdx: clickedBlockIdx }
-        : (!isNaN(clickedClipIdx) ? { clipIdx: clickedClipIdx } : null)
-    );
-    updateAudioSyncBanner();
+function handleVoiceWordClick(span, event = null) {
+  if (!span) return;
+  if (event && typeof event.stopPropagation === "function") {
+    event.stopPropagation();
+  }
+  stopQuizFeedbackVoice();
+  studentManualBrowseActive = false;
 
-    if (isClipAudioMode) {
-      if (span.dataset.clipIndex !== undefined) {
-        const ci = parseInt(span.dataset.clipIndex, 10);
-        const t = parseFloat(span.dataset.start);
-        if (!isNaN(ci) && currentAudioClips[ci]) {
-          playClipAt(ci, isNaN(t) ? 0 : t);
-          return;
-        }
-      }
-      // Uncovered block in clip mode: pause cleanly and arm the next covered clip
-      pauseVoice();
-      const parentBlock = span.closest(".lecture-block");
-      if (parentBlock) {
-        parentBlock.classList.add("active-paragraph");
-        const nextCi = parseInt(parentBlock.dataset.nextClipIndex, 10);
-        if (!isNaN(nextCi) && currentAudioClips[nextCi]) {
-          currentClipIndex = nextCi;
-          pendingClipSeekTime = 0;
-          activeLoadedClipSrc = "";
-        }
-      }
-      const statusText = document.getElementById("audioStatusText");
-      if (statusText) {
-        statusText.textContent = "Walang nakarekord na tinig para sa bahaging ito. Pindutin ang kasunod na linya o Play.";
-      }
-      const captionEl = document.getElementById("speakerLiveCaption");
-      if (captionEl) {
-        captionEl.textContent = "Walang nakarekord na tinig para sa bahaging ito.";
-      }
+  let pIdx = parseInt(span.dataset.pageIndex, 10);
+  const clickedBlock = typeof span.closest === "function" ? span.closest(".lecture-block") : null;
+  if (isNaN(pIdx) && clickedBlock && clickedBlock.dataset.pageIndex !== undefined) {
+    pIdx = parseInt(clickedBlock.dataset.pageIndex, 10);
+  }
+  if (isNaN(pIdx)) {
+    pIdx = currentFlipPageIndex;
+  }
+  if (!isNaN(pIdx) && pIdx >= 0 && pIdx < flipPages.length) {
+    audioCurrentPageIndex = pIdx;
+  }
+
+  const clickedBlockIdx = clickedBlock && clickedBlock.dataset.blockIndex !== undefined
+    ? parseInt(clickedBlock.dataset.blockIndex, 10)
+    : NaN;
+  const clickedClipIdx = span.dataset.clipIndex !== undefined
+    ? parseInt(span.dataset.clipIndex, 10)
+    : NaN;
+  const secIdx = (!isNaN(pIdx) && flipPages[pIdx] && typeof flipPages[pIdx].sectionIndex === "number")
+    ? flipPages[pIdx].sectionIndex
+    : activeLectureSecIndex;
+
+  updateSpeakerCharacter(
+    currentGrade,
+    secIdx,
+    !isNaN(clickedBlockIdx)
+      ? { blockIdx: clickedBlockIdx, pageIdx: pIdx }
+      : (!isNaN(clickedClipIdx) ? { clipIdx: clickedClipIdx, pageIdx: pIdx } : { pageIdx: pIdx })
+  );
+  updateAudioSyncBanner();
+
+  if (isClipAudioMode) {
+    if (!isNaN(clickedClipIdx) && currentAudioClips[clickedClipIdx]) {
+      const t = parseFloat(span.dataset.start);
+      clearLectureHighlights();
+      span.classList.add("active-word");
+      lastActiveWordEl = span;
+      if (clickedBlock) clickedBlock.classList.add("active-paragraph");
+      setInstructorVoiceActive(true);
+      playClipAt(clickedClipIdx, isNaN(t) ? 0 : t);
       return;
     }
-    const fallbackStart = parseFloat(span.dataset.start);
-    seekAndPlay(isNaN(fallbackStart) ? start : fallbackStart);
-  });
+    // Uncovered block in clip mode: pause cleanly and arm the next covered clip
+    pauseVoice();
+    if (clickedBlock) {
+      clickedBlock.classList.add("active-paragraph");
+      const nextCi = parseInt(clickedBlock.dataset.nextClipIndex, 10);
+      if (!isNaN(nextCi) && currentAudioClips[nextCi]) {
+        currentClipIndex = nextCi;
+        pendingClipSeekTime = 0;
+        activeLoadedClipSrc = "";
+      }
+    }
+    const statusText = document.getElementById("audioStatusText");
+    if (statusText) {
+      statusText.textContent = "Walang nakarekord na tinig para sa bahaging ito. Pindutin ang kasunod na linya o Play.";
+    }
+    const captionEl = document.getElementById("speakerLiveCaption");
+    if (captionEl) {
+      captionEl.textContent = "Walang nakarekord na tinig para sa bahaging ito.";
+    }
+    return;
+  }
 
-  return span;
+  const fallbackStart = parseFloat(span.dataset.start);
+  clearLectureHighlights();
+  span.classList.add("active-word");
+  lastActiveWordEl = span;
+  if (clickedBlock) clickedBlock.classList.add("active-paragraph");
+  setInstructorVoiceActive(true);
+  seekAndPlay(isNaN(fallbackStart) ? 0 : fallbackStart);
 }
 
 function stopKaraokeRaf() {
@@ -2598,6 +2651,7 @@ function playClipAt(clipIdx, seekTime = 0) {
         }
       } catch (e) {}
       setSoundwavePlaying(true);
+      setInstructorVoiceActive(true);
       updateKaraokeAtTime(clipIdx, lectureAudio.currentTime || safeSeek);
       setInstructorTalking(true);
       startKaraokeRaf();

@@ -178,32 +178,47 @@ foreach ($density in $mipmapSizes.Keys) {
     }
 }
 
-# Save 256x256 PNG inside desktop/app.ico and electron/assets/appIcon.ico
-$bmpIco = New-SintAklatCrestBitmap -Size 256
-$icoPath = Join-Path $desktopDir "app.ico"
-$msPng = New-Object System.IO.MemoryStream
-$bmpIco.Save($msPng, [System.Drawing.Imaging.ImageFormat]::Png)
-$pngBytes = $msPng.ToArray()
-$msPng.Dispose()
-$bmpIco.Dispose()
+# Save multi-size (16, 32, 48, 64, 128, 256 px) PNG-compressed ICO into desktop/app.ico and electron/assets/appIcon.ico
+$icoSizes = @(16, 32, 48, 64, 128, 256)
+$icoEntries = @()
+foreach ($sz in $icoSizes) {
+    $bmpSz = New-SintAklatCrestBitmap -Size $sz
+    $msSz = New-Object System.IO.MemoryStream
+    $bmpSz.Save($msSz, [System.Drawing.Imaging.ImageFormat]::Png)
+    $icoEntries += [pscustomobject]@{
+        Size  = $sz
+        Bytes = $msSz.ToArray()
+    }
+    $msSz.Dispose()
+    $bmpSz.Dispose()
+}
 
+$icoPath = Join-Path $desktopDir "app.ico"
 foreach ($targetIco in @($icoPath, (Join-Path $electronAssetsDir "appIcon.ico"))) {
     $targetParent = Split-Path -Parent $targetIco
     if (Test-Path $targetParent) {
         $fsIco = New-Object System.IO.FileStream($targetIco, [System.IO.FileMode]::Create)
         $bw = New-Object System.IO.BinaryWriter($fsIco)
-        $bw.Write([uint16]0)   # Reserved
-        $bw.Write([uint16]1)   # Type: 1 = Icon
-        $bw.Write([uint16]1)   # Count: 1 image
-        $bw.Write([byte]0)     # Width: 0 means 256
-        $bw.Write([byte]0)     # Height: 0 means 256
-        $bw.Write([byte]0)     # ColorCount
-        $bw.Write([byte]0)     # Reserved
-        $bw.Write([uint16]1)   # Planes
-        $bw.Write([uint16]32)  # BitCount
-        $bw.Write([uint32]$pngBytes.Length)
-        $bw.Write([uint32]22)
-        $bw.Write($pngBytes)
+        $bw.Write([uint16]0)                    # Reserved
+        $bw.Write([uint16]1)                    # Type: 1 = Icon
+        $bw.Write([uint16]$icoEntries.Count)    # Count: 6 images
+
+        $offset = 6 + (16 * $icoEntries.Count)
+        foreach ($entry in $icoEntries) {
+            $dimByte = if ($entry.Size -ge 256) { [byte]0 } else { [byte]$entry.Size }
+            $bw.Write($dimByte)                 # Width (0 means 256)
+            $bw.Write($dimByte)                 # Height (0 means 256)
+            $bw.Write([byte]0)                  # ColorCount
+            $bw.Write([byte]0)                  # Reserved
+            $bw.Write([uint16]1)                # Planes
+            $bw.Write([uint16]32)               # BitCount
+            $bw.Write([uint32]$entry.Bytes.Length)
+            $bw.Write([uint32]$offset)
+            $offset += $entry.Bytes.Length
+        }
+        foreach ($entry in $icoEntries) {
+            $bw.Write($entry.Bytes)
+        }
         $bw.Flush()
         $bw.Close()
         $fsIco.Close()
