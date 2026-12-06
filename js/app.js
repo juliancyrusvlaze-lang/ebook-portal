@@ -137,6 +137,11 @@ let lastActiveWordEl = null;
 let clipPauseTimer = null;
 let isInBreathPause = false;
 
+// Baitang 9 exact Angelica -> Lyka handoff boundary ("Mga halimbawa:" before "1. Dahil mahalaga ang edukasyon...")
+let grade9LykaStartBlockIdx = 129;
+let grade9LykaStartClipIdx = 37;
+let grade9LykaStartPageIdx = -1;
+
 const STORAGE_KEY = "sintaklat_progress_v3";
 const AUDIO_PREFS_KEY = "sintaklat_audio_prefs_v1";
 const EXPLORE_STARS_KEY = "sintaklat_explore_stars_v1";
@@ -932,11 +937,11 @@ function parseRomanSectionTitle(fullText) {
   return { roman: "§", title: String(fullText || "").trim() };
 }
 
-function setActiveLectureToc(secIdx, scrollIntoTocView = false) {
+function setActiveLectureToc(secIdx, scrollIntoTocView = false, speakerContext = null) {
   if (!currentLectureSections || currentLectureSections.length === 0) return;
   const clamped = Math.max(0, Math.min(secIdx, currentLectureSections.length - 1));
   activeLectureSecIndex = clamped;
-  updateSpeakerCharacter(currentGrade, clamped);
+  updateSpeakerCharacter(currentGrade, clamped, speakerContext);
 
   const progressEl = document.getElementById("lectureTocProgress");
   if (progressEl) {
@@ -994,7 +999,7 @@ function buildLectureToc(sections) {
           source: shouldSyncAudio ? "toc-sync" : "manual"
         });
       }
-      setActiveLectureToc(sec.index, false);
+      setActiveLectureToc(sec.index, false, { blockIdx: sec.blockIdx, pageIdx: sec.pageIndex });
       if (isClipAudioMode && typeof sec.clipIndex === "number") {
         if (instructorAvatarState.isTalking) {
           studentManualBrowseActive = false;
@@ -1210,6 +1215,9 @@ function paginateLectureBlocks(blocksData, blockElsByIdx) {
     let sawSecInPage = false;
 
     items.forEach(item => {
+      if (item.bi === grade9LykaStartBlockIdx) {
+        grade9LykaStartPageIdx = pIdx;
+      }
       if (item.el.dataset.secIndex !== undefined) {
         const sIdx = parseInt(item.el.dataset.secIndex, 10);
         if (!isNaN(sIdx)) {
@@ -1605,6 +1613,7 @@ function playFromCurrentPage() {
   studentManualBrowseActive = false;
   audioCurrentPageIndex = targetPage.index;
   updateAudioSyncBanner();
+  updateSpeakerCharacter(currentGrade, targetPage.sectionIndex, { pageIdx: targetPage.index });
   awardExploreStar(currentGrade, "played_voice");
 
   if (isClipAudioMode && typeof targetPage.firstClipIndex === "number") {
@@ -1742,7 +1751,7 @@ function goToFlipPage(targetPageIdx, opts = {}) {
 
   const visiblePg = flipPages[nextBase];
   if (visiblePg && !isVoicePlaying && !isInBreathPause) {
-    setActiveLectureToc(visiblePg.sectionIndex, true);
+    setActiveLectureToc(visiblePg.sectionIndex, true, { pageIdx: visiblePg.index });
   }
 }
 
@@ -1877,6 +1886,9 @@ function loadAralin() {
   currentFlipPageIndex = 0;
   audioCurrentPageIndex = -1;
   studentManualBrowseActive = false;
+  grade9LykaStartBlockIdx = 129;
+  grade9LykaStartClipIdx = 37;
+  grade9LykaStartPageIdx = -1;
   lastKnownSinglePageMode = isSinglePageFlipMode();
   setFlipBookmarkTagVisible(false);
   updateAudioSyncBanner();
@@ -1976,6 +1988,29 @@ function loadAralin() {
           blockToClip.set(bi, ci);
         }
       });
+    }
+
+    if (currentGrade === "Grade 9") {
+      for (let bi = 0; bi < data.blocks.length; bi++) {
+        const blk = data.blocks[bi];
+        const nextBlk = bi + 1 < data.blocks.length ? data.blocks[bi + 1] : null;
+        const nextFirstItem = nextBlk && Array.isArray(nextBlk.items) && nextBlk.items[0]
+          ? (typeof nextBlk.items[0] === "string" ? nextBlk.items[0] : (nextBlk.items[0].text || ""))
+          : (nextBlk && nextBlk.text ? nextBlk.text : "");
+        if (
+          blk &&
+          blk.type === "listLabel" &&
+          /^mga\s+halimbawa\s*:/i.test(String(blk.text || "").trim()) &&
+          /Dahil mahalaga ang edukasyon/i.test(nextFirstItem)
+        ) {
+          grade9LykaStartBlockIdx = bi;
+          const mappedLykaClip = blockToClip.get(bi);
+          if (typeof mappedLykaClip === "number") {
+            grade9LykaStartClipIdx = mappedLykaClip;
+          }
+          break;
+        }
+      }
     }
 
     data.blocks.forEach((block, bi) => {
@@ -2112,6 +2147,7 @@ function loadAralin() {
 
       if (blockEl) {
         const blockEnd = +curTimeRef.value.toFixed(2);
+        blockEl.dataset.blockIndex = String(bi);
         blockEl.dataset.start = blockStart;
         blockEl.dataset.end = blockEnd;
         blockElsByIdx[bi] = blockEl;
@@ -2275,6 +2311,20 @@ function createWordSpan(wordText, start, end) {
     if (!isNaN(pIdx)) {
       audioCurrentPageIndex = pIdx;
     }
+    const clickedBlock = span.closest(".lecture-block");
+    const clickedBlockIdx = clickedBlock && clickedBlock.dataset.blockIndex !== undefined
+      ? parseInt(clickedBlock.dataset.blockIndex, 10)
+      : NaN;
+    const clickedClipIdx = span.dataset.clipIndex !== undefined
+      ? parseInt(span.dataset.clipIndex, 10)
+      : NaN;
+    updateSpeakerCharacter(
+      currentGrade,
+      activeLectureSecIndex,
+      !isNaN(clickedBlockIdx)
+        ? { blockIdx: clickedBlockIdx }
+        : (!isNaN(clickedClipIdx) ? { clipIdx: clickedClipIdx } : null)
+    );
     updateAudioSyncBanner();
 
     if (isClipAudioMode) {
@@ -2373,12 +2423,16 @@ function updateKaraokeAtTime(clipIdx, curTime) {
   }
 
   const bEls = clipBlockEls[clipIdx] || [];
+  let activeBlockIdx = NaN;
   for (let bi = 0; bi < bEls.length; bi++) {
     const bEl = bEls[bi];
     const bs = parseFloat(bEl.dataset.start);
     const be = parseFloat(bEl.dataset.end);
     const isActiveBlock = !isNaN(bs) && !isNaN(be) && (clampedT + 0.02 >= bs && clampedT <= be + 0.05);
     bEl.classList.toggle("active-paragraph", isActiveBlock);
+    if (isActiveBlock && isNaN(activeBlockIdx) && bEl.dataset.blockIndex !== undefined) {
+      activeBlockIdx = parseInt(bEl.dataset.blockIndex, 10);
+    }
   }
 
   const words = clipWordSpans[clipIdx] || [];
@@ -2397,6 +2451,14 @@ function updateKaraokeAtTime(clipIdx, curTime) {
       activeSpeech = true;
     } else {
       sp.classList.remove("active-word", "spoken-word");
+    }
+  }
+
+  if (activeWordEl) {
+    const wordBlock = activeWordEl.closest(".lecture-block");
+    if (wordBlock && wordBlock.dataset.blockIndex !== undefined) {
+      const wbIdx = parseInt(wordBlock.dataset.blockIndex, 10);
+      if (!isNaN(wbIdx)) activeBlockIdx = wbIdx;
     }
   }
 
@@ -2420,6 +2482,8 @@ function updateKaraokeAtTime(clipIdx, curTime) {
   }
   setInstructorVoiceActive(inVoiceSpan || activeSpeech);
 
+  const speakerCtx = !isNaN(activeBlockIdx) ? { clipIdx, blockIdx: activeBlockIdx } : { clipIdx };
+  let resolvedSecIdx = activeLectureSecIndex;
   if (currentLectureSections.length > 0) {
     let secIdx = -1;
     for (let i = 0; i < currentLectureSections.length; i++) {
@@ -2432,10 +2496,14 @@ function updateKaraokeAtTime(clipIdx, curTime) {
         break;
       }
     }
-    if (secIdx >= 0 && secIdx !== activeLectureSecIndex) {
-      setActiveLectureToc(secIdx, true);
+    if (secIdx >= 0) {
+      resolvedSecIdx = secIdx;
+      if (secIdx !== activeLectureSecIndex) {
+        setActiveLectureToc(secIdx, true, speakerCtx);
+      }
     }
   }
+  updateSpeakerCharacter(currentGrade, resolvedSecIdx, speakerCtx);
 }
 
 function playClipAt(clipIdx, seekTime = 0) {
@@ -2787,23 +2855,7 @@ function highlightAtTime(curTime) {
     progressFill.style.width = `${pct.toFixed(1)}%`;
   }
 
-  if (currentLectureSections.length > 0) {
-    let timeSecIdx = 0;
-    for (let i = 0; i < currentLectureSections.length; i++) {
-      const secT = (isClipAudioMode && typeof currentLectureSections[i].globalStart === "number")
-        ? currentLectureSections[i].globalStart
-        : currentLectureSections[i].start;
-      if (curTime >= secT) {
-        timeSecIdx = i;
-      } else {
-        break;
-      }
-    }
-    if (timeSecIdx !== activeLectureSecIndex) {
-      setActiveLectureToc(timeSecIdx, true);
-    }
-  }
-
+  let activeBlockIdx = NaN;
   const blocks = document.querySelectorAll("#lectureContainer .lecture-block");
   blocks.forEach(b => {
     const bClip = isClipAudioMode ? parseInt(b.dataset.clipIndex, 10) : NaN;
@@ -2813,6 +2865,9 @@ function highlightAtTime(curTime) {
     if (!isNaN(bStart) && !isNaN(bEnd)) {
       if (curTime >= bStart && curTime <= bEnd) {
         b.classList.add("active-paragraph");
+        if (isNaN(activeBlockIdx) && b.dataset.blockIndex !== undefined) {
+          activeBlockIdx = parseInt(b.dataset.blockIndex, 10);
+        }
       } else {
         b.classList.remove("active-paragraph");
       }
@@ -2835,6 +2890,9 @@ function highlightAtTime(curTime) {
         document.querySelectorAll(".voice-word.active-word").forEach(w => w.classList.remove("active-word"));
         span.classList.add("active-word");
         span.classList.remove("spoken-word");
+        const wb = span.closest(".lecture-block");
+        const wbIdx = wb && wb.dataset.blockIndex !== undefined ? parseInt(wb.dataset.blockIndex, 10) : NaN;
+        if (!isNaN(wbIdx)) activeBlockIdx = wbIdx;
         syncFlipBookToAudioWord(span);
         updateSpeakerCaptionFromWord(span);
       }
@@ -2842,6 +2900,27 @@ function highlightAtTime(curTime) {
       span.classList.remove("active-word", "spoken-word");
     }
   });
+
+  const simSpeakerCtx = !isNaN(activeBlockIdx) ? { blockIdx: activeBlockIdx } : null;
+  let resolvedSecIdx = activeLectureSecIndex;
+  if (currentLectureSections.length > 0) {
+    let timeSecIdx = 0;
+    for (let i = 0; i < currentLectureSections.length; i++) {
+      const secT = (isClipAudioMode && typeof currentLectureSections[i].globalStart === "number")
+        ? currentLectureSections[i].globalStart
+        : currentLectureSections[i].start;
+      if (curTime >= secT) {
+        timeSecIdx = i;
+      } else {
+        break;
+      }
+    }
+    resolvedSecIdx = timeSecIdx;
+    if (timeSecIdx !== activeLectureSecIndex) {
+      setActiveLectureToc(timeSecIdx, true, simSpeakerCtx);
+    }
+  }
+  updateSpeakerCharacter(currentGrade, resolvedSecIdx, simSpeakerCtx);
 }
 
 lectureAudio.addEventListener("timeupdate", () => {
@@ -3406,8 +3485,8 @@ function loadExercises() {
 // Sprite sheet layout: assets/characters_sprite.png (9 cols x 6 rows)
 //   Row 0: NHEL (Grade 7 All Units)
 //   Row 1: JASMIN (Grade 8 All Units)
-//   Row 2: LYKA (Grade 9 Units VII–VIII)
-//   Row 3: ANGELICA (Grade 9 Units I–VI)
+//   Row 2: LYKA (Grade 9 Section VI "Mga halimbawa:" onward through Unit VIII)
+//   Row 3: ANGELICA (Grade 9 Units I through Section VI "Langkapan")
 //   Row 4: KHARYLLE (Grade 10 Units I–IV)
 //   Row 5: HANNAH (Grade 10 Units V–VIII)
 // Frames per row (0..8):
@@ -3467,12 +3546,21 @@ function getRomanUnitNumber(secIndex) {
   return Math.max(1, (Number(secIndex) || 0) + 1);
 }
 
-function getAssignedCharacter(gradeName, secIndex) {
+function getAssignedCharacter(gradeName, secIndex, context = null) {
   const unitNum = getRomanUnitNumber(secIndex);
   if (gradeName === "Grade 7") return CHARACTER_PROFILES[0]; // NHEL
   if (gradeName === "Grade 8") return CHARACTER_PROFILES[1]; // JASMIN
   if (gradeName === "Grade 9") {
-    return unitNum >= 7 ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3]; // VII-VIII: LYKA, I-VI: ANGELICA
+    if (context && typeof context.blockIdx === "number" && !isNaN(context.blockIdx)) {
+      return context.blockIdx >= grade9LykaStartBlockIdx ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3];
+    }
+    if (context && typeof context.clipIdx === "number" && !isNaN(context.clipIdx)) {
+      return context.clipIdx >= grade9LykaStartClipIdx ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3];
+    }
+    if (context && typeof context.pageIdx === "number" && !isNaN(context.pageIdx) && grade9LykaStartPageIdx >= 0) {
+      return context.pageIdx >= grade9LykaStartPageIdx ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3];
+    }
+    return unitNum >= 7 ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3];
   }
   if (gradeName === "Grade 10") {
     return unitNum >= 5 ? CHARACTER_PROFILES[5] : CHARACTER_PROFILES[4]; // V-VIII: HANNAH, I-IV: KHARYLLE
@@ -3493,8 +3581,14 @@ function setInstructorFrame(frameCol) {
   spriteEl.style.backgroundPosition = `${xPct.toFixed(4)}% ${yPct.toFixed(4)}%`;
 }
 
-function updateSpeakerCharacter(gradeName, secIndex) {
-  const assigned = getAssignedCharacter(gradeName, secIndex);
+function updateSpeakerCharacter(gradeName, secIndex, context = null) {
+  const assigned = getAssignedCharacter(gradeName, secIndex, context);
+  if (
+    instructorAvatarState.characterRow === assigned.row &&
+    instructorAvatarState.characterName === assigned.name
+  ) {
+    return;
+  }
   instructorAvatarState.characterRow = assigned.row;
   instructorAvatarState.characterName = assigned.name;
 
