@@ -658,6 +658,7 @@ function resetCurrentQuiz() {
   const progress = loadSavedProgress();
   delete progress[currentGrade];
   saveProgress(progress);
+  resetQuizFeedbackState();
   loadExercises();
   const exTab = document.getElementById("exerciseTab");
   if (exTab) {
@@ -3030,6 +3031,82 @@ function changeSlide(step) {
 // =========================================
 // SANAYAN (WORKBOOK EXERCISE) COMPONENT
 // =========================================
+const CORRECT_FEEDBACK = [
+  "Tumpak! Husay mo!",
+  "Sakto! Nakuha mo agad!",
+  "Magaling! Tuloy-tuloy lang!",
+  "Swak na swak ang sagot mo!",
+  "Ayos! Malinaw ang pagkakaunawa mo.",
+  "Bilib ako sa’yo—tama ’yan!",
+  "Galing! Parang handang-handa ka na sa pagsusulit.",
+  "Tama! Ang talas ng isip mo!",
+  "Napakahusay! Isa pang hakbang pasulong.",
+  "Eksakto! Mukhang nakinig ka nang mabuti."
+];
+
+const STREAK_FEEDBACK = [
+  "Grabe, sunod-sunod na tama! Tuloy mo lang!",
+  "Walang sablay! Ang galing ng momentum mo!",
+  "Ang husay ng streak mo! Keep it up!",
+  "Sunod-sunod na tumpak—galing!"
+];
+
+const INCORRECT_FEEDBACK = [
+  "Sayang, malapit na! Subukan muli sa susunod.",
+  "Hindi pa ’yan, pero ayos lang—parte ’yan ng pagkatuto!",
+  "Konting balikan pa sa aralin, makukuha mo rin ’yan.",
+  "Naku, sumablay nang konti! Tingnan ang tamang sagot para matandaan.",
+  "Malapit na sana! Huwag mawalan ng pag-asa.",
+  "Hindi tama sa pagkakataong ito—bawi sa susunod na tanong!",
+  "Oks lang ’yan! Bawat pagkakamali ay dagdag kaalaman.",
+  "Suriin muli ang pangungusap—kaya mo ang susunod!",
+  "Hindi tugma ang napili mo, pero magandang subok pa rin.",
+  "Bawi tayo sa susunod na aytem!"
+];
+
+const quizFeedbackState = {
+  lastCorrectIdx: -1,
+  lastStreakIdx: -1,
+  lastIncorrectIdx: -1,
+  correctStreak: 0
+};
+
+function resetQuizFeedbackState() {
+  quizFeedbackState.lastCorrectIdx = -1;
+  quizFeedbackState.lastStreakIdx = -1;
+  quizFeedbackState.lastIncorrectIdx = -1;
+  quizFeedbackState.correctStreak = 0;
+}
+
+function pickNonRepeatingFeedback(pool, lastIdxKey) {
+  if (!Array.isArray(pool) || pool.length === 0) return "";
+  if (pool.length === 1) {
+    quizFeedbackState[lastIdxKey] = 0;
+    return pool[0];
+  }
+  let idx = Math.floor(Math.random() * pool.length);
+  if (idx === quizFeedbackState[lastIdxKey]) {
+    idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+  }
+  quizFeedbackState[lastIdxKey] = idx;
+  return pool[idx];
+}
+
+function getQuizFeedbackDialogue(isCorrect) {
+  if (isCorrect) {
+    quizFeedbackState.correctStreak += 1;
+    if (quizFeedbackState.correctStreak >= 3) {
+      const useStreakPool = (quizFeedbackState.correctStreak % 2 === 1);
+      return useStreakPool
+        ? pickNonRepeatingFeedback(STREAK_FEEDBACK, "lastStreakIdx")
+        : pickNonRepeatingFeedback(CORRECT_FEEDBACK, "lastCorrectIdx");
+    }
+    return pickNonRepeatingFeedback(CORRECT_FEEDBACK, "lastCorrectIdx");
+  }
+  quizFeedbackState.correctStreak = 0;
+  return pickNonRepeatingFeedback(INCORRECT_FEEDBACK, "lastIncorrectIdx");
+}
+
 function appendFormattedQuestionText(targetEl, rawText) {
   const cleanText = String(rawText || "").replace(/^\d+[\.\)]\s*/, "");
   const tokenRegex = /(\*\*[^*]+\*\*|__[^_]+__)/g;
@@ -3309,6 +3386,8 @@ function loadExercises() {
 
   updateLiveQuizCounters();
 
+  if (isFinished) resetQuizFeedbackState();
+
   quizSections.forEach(sec => {
     const secHeader = document.createElement("div");
     secHeader.className = "quiz-roman-section-header";
@@ -3396,12 +3475,14 @@ function loadExercises() {
         const correctLetter = letters[q.answerIndex] || (q.answerIndex + 1);
         const correctText = (q.options && q.options[q.answerIndex]) ? q.options[q.answerIndex] : "";
         if (chosenIdx === q.answerIndex) {
-          msg.textContent = "Tama! Mahusay — nakuha mo ang wastong sagot!";
+          msg.textContent = getQuizFeedbackDialogue(true);
           msg.classList.add("show-correct");
         } else if (chosenIdx !== null) {
-          msg.textContent = `💡 Ang tamang sagot ay ${correctLetter}. ${correctText}`;
+          const incorrectDialogue = getQuizFeedbackDialogue(false);
+          msg.textContent = `${incorrectDialogue} Ang tamang sagot ay ${correctLetter}. ${correctText}`;
           msg.classList.add("show-wrong");
         } else {
+          quizFeedbackState.correctStreak = 0;
           msg.textContent = `📝 Walang napiling sagot — ang tamang sagot ay ${correctLetter}. ${correctText}`;
           msg.classList.add("show-wrong");
         }
