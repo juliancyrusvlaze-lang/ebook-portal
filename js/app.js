@@ -1301,46 +1301,13 @@ function buildEndOfLessonPageEl() {
   return wrap;
 }
 
-function buildEndCompanionPageEl() {
-  const wrap = document.createElement("div");
-  wrap.className = "flip-end-companion";
-
-  const gradePill = document.createElement("span");
-  gradePill.className = "flip-end-grade-pill";
-  gradePill.textContent = formatGradeLabel(currentGrade) || "SintAklat-sanayan";
-
-  const emblem = document.createElement("div");
-  emblem.className = "flip-end-companion-emblem";
-  emblem.setAttribute("aria-hidden", "true");
-  emblem.innerHTML = `<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22z" fill="var(--grade-tint)"></path><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22z" fill="#ffffff"></path><line x1="6" y1="8" x2="9.5" y2="8" stroke="var(--grade-accent)" stroke-width="2.2"></line><line x1="6" y1="12" x2="9.5" y2="12"></line><line x1="14.5" y1="8" x2="18" y2="8" stroke="var(--grade-accent)" stroke-width="2.2"></line><line x1="14.5" y1="12" x2="18" y2="12"></line></svg>`;
-
-  const heading = document.createElement("h4");
-  heading.textContent = "Buod ng Pagbasa";
-
-  const copy = document.createElement("p");
-  copy.textContent = "Kumpleto mo nang nabasa ang lahat ng pahina ng araling ito. Maaari mong balikan ang unang pahina o tumuloy sa pagsasanay.";
-
-  const backBtn = document.createElement("button");
-  backBtn.type = "button";
-  backBtn.className = "flip-end-review-btn";
-  backBtn.textContent = "Bumalik sa Pahina 1";
-  backBtn.addEventListener("click", () => {
-    goToFlipPage(0, { animate: true, source: "manual" });
-  });
-
-  wrap.appendChild(gradePill);
-  wrap.appendChild(emblem);
-  wrap.appendChild(heading);
-  wrap.appendChild(copy);
-  wrap.appendChild(backBtn);
-  return wrap;
-}
-
 function createLeafSnapshot(pageObj, fallbackHead, fallbackFoot) {
   const frag = document.createDocumentFragment();
+  const isBlank = !(pageObj && pageObj.pageEl);
   const head = document.createElement("div");
   head.className = "flip-page-running-head";
-  head.textContent = pageObj ? pageObj.sectionLabel : fallbackHead;
+  head.textContent = pageObj ? pageObj.sectionLabel : (fallbackHead || "");
+  if (isBlank && !fallbackHead) head.style.visibility = "hidden";
 
   const body = document.createElement("div");
   body.className = "flip-page-body";
@@ -1348,13 +1315,12 @@ function createLeafSnapshot(pageObj, fallbackHead, fallbackFoot) {
     const clone = pageObj.pageEl.cloneNode(true);
     clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
     body.appendChild(clone);
-  } else {
-    body.appendChild(buildEndCompanionPageEl());
   }
 
   const foot = document.createElement("div");
   foot.className = "flip-page-running-foot";
-  foot.textContent = pageObj ? (pageObj.footLabel || `Pahina ${pageObj.index + 1}`) : fallbackFoot;
+  foot.textContent = pageObj ? (pageObj.footLabel || `Pahina ${pageObj.index + 1}`) : (fallbackFoot || "");
+  if (isBlank && !fallbackFoot) foot.style.visibility = "hidden";
 
   frag.appendChild(head);
   frag.appendChild(body);
@@ -1383,16 +1349,19 @@ function mountPageIntoSlot(bodyEl, headEl, footEl, pageObj, fallbackHead, fallba
   });
   bodyEl.innerHTML = "";
 
+  const isBlank = !(pageObj && pageObj.pageEl);
+  const pageSlot = bodyEl.closest(".flip-page");
+  if (pageSlot) pageSlot.classList.toggle("is-blank-slot", isBlank);
+
   if (pageObj && pageObj.pageEl) {
     bodyEl.appendChild(pageObj.pageEl);
     bodyEl.scrollTop = 0;
     if (headEl) headEl.textContent = pageObj.sectionLabel;
     if (footEl) footEl.textContent = pageObj.footLabel || `Pahina ${pageObj.index + 1}`;
   } else {
-    bodyEl.appendChild(buildEndCompanionPageEl());
     bodyEl.scrollTop = 0;
-    if (headEl) headEl.textContent = fallbackHead;
-    if (footEl) footEl.textContent = fallbackFoot;
+    if (headEl) headEl.textContent = fallbackHead || "";
+    if (footEl) footEl.textContent = fallbackFoot || "";
   }
 }
 
@@ -1416,17 +1385,18 @@ function mountSpreadStatic(baseIdx) {
     if (leftFoot) leftFoot.textContent = "Pahina 0";
     if (rightHead) rightHead.textContent = "";
     if (rightFoot) rightFoot.textContent = "";
+    const rightSlot = rightBody ? rightBody.closest(".flip-page") : null;
+    if (rightSlot) rightSlot.classList.add("is-blank-slot");
     return;
   }
 
-  const companionHead = formatGradeLabel(currentGrade) || "SintAklat-sanayan";
   const { leftIdx, rightIdx } = getVisiblePageRange(baseIdx);
   const leftPage = flipPages[leftIdx];
   mountPageIntoSlot(leftBody, leftHead, leftFoot, leftPage, "Teksto ng Aralin", "Pahina 1");
 
   if (!single) {
     const rightPage = rightIdx !== -1 ? flipPages[rightIdx] : null;
-    mountPageIntoSlot(rightBody, rightHead, rightFoot, rightPage, companionHead, "Wakas");
+    mountPageIntoSlot(rightBody, rightHead, rightFoot, rightPage, "", "");
   }
 }
 
@@ -1754,16 +1724,15 @@ function goToFlipPage(targetPageIdx, opts = {}) {
         flipAnimSafetyCommit = () => { mountSpreadStatic(nextBase); };
         flipAnimTimer = setTimeout(() => { finishActiveFlipImmediately(); }, 870);
       } else {
-        const companionHead = formatGradeLabel(currentGrade) || "SintAklat-sanayan";
         if (isForward) {
-          front.appendChild(createLeafSnapshot(oldRight, companionHead, "Wakas"));
+          front.appendChild(createLeafSnapshot(oldRight, "", ""));
           back.appendChild(createLeafSnapshot(newLeft, "Teksto ng Aralin", "Pahina 1"));
-          mountPageIntoSlot(rightBody, rightHead, rightFoot, newRight, companionHead, "Wakas");
+          mountPageIntoSlot(rightBody, rightHead, rightFoot, newRight, "", "");
           leaf.className = "flip-turning-leaf flip-dir-next";
           void leaf.offsetWidth;
           leaf.classList.add("flip-active");
         } else {
-          front.appendChild(createLeafSnapshot(newRight, companionHead, "Wakas"));
+          front.appendChild(createLeafSnapshot(newRight, "", ""));
           back.appendChild(createLeafSnapshot(oldLeft, "Teksto ng Aralin", "Pahina 1"));
           mountPageIntoSlot(leftBody, leftHead, leftFoot, newLeft, "Teksto ng Aralin", "Pahina 1");
           leaf.className = "flip-turning-leaf flip-dir-prev";
