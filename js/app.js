@@ -457,11 +457,10 @@ function getGradeQuizState(gradeName) {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     return {
       selections: (raw.selections && typeof raw.selections === "object") ? { ...raw.selections } : {},
-      feedbacks: (raw.feedbacks && typeof raw.feedbacks === "object") ? { ...raw.feedbacks } : {},
       finished: Boolean(raw.finished)
     };
   }
-  return { selections: {}, feedbacks: {}, finished: false };
+  return { selections: {}, finished: false };
 }
 
 function saveGradeQuizState(gradeName, state) {
@@ -649,6 +648,7 @@ function openGrade(gradeName) {
 
 function goBack() {
   pauseVoice();
+  hideQuizFeedbackToast();
   document.getElementById("moduleView").classList.add("hidden");
   document.getElementById("dashboardView").classList.remove("hidden");
   refreshDashboardCards();
@@ -660,6 +660,7 @@ function resetCurrentQuiz() {
   delete progress[currentGrade];
   saveProgress(progress);
   resetQuizFeedbackState();
+  hideQuizFeedbackToast();
   loadExercises();
   const exTab = document.getElementById("exerciseTab");
   if (exTab) {
@@ -669,6 +670,7 @@ function resetCurrentQuiz() {
 
 function switchTab(tabName, btn) {
   pauseVoice();
+  hideQuizFeedbackToast();
   document.getElementById("aralinPptTab").classList.add("hidden");
   document.getElementById("exerciseTab").classList.add("hidden");
   document.querySelectorAll(".nav-bar .tab-btn").forEach(b => {
@@ -3176,19 +3178,81 @@ function pickNonRepeatingFeedback(pool, lastIdxKey) {
   return pool[idx];
 }
 
-function getQuizFeedbackDialogue(isCorrect) {
+let quizToastTimer = null;
+const QUIZ_TOAST_DURATION_MS = 2400;
+
+function getQuizFeedbackResult(isCorrect) {
   if (isCorrect) {
     quizFeedbackState.correctStreak += 1;
-    if (quizFeedbackState.correctStreak >= 3) {
-      const useStreakPool = (quizFeedbackState.correctStreak % 2 === 1);
-      return useStreakPool
-        ? pickNonRepeatingFeedback(STREAK_FEEDBACK, "lastStreakIdx")
-        : pickNonRepeatingFeedback(CORRECT_FEEDBACK, "lastCorrectIdx");
+    if (quizFeedbackState.correctStreak >= 3 && quizFeedbackState.correctStreak % 2 === 1) {
+      return {
+        text: pickNonRepeatingFeedback(STREAK_FEEDBACK, "lastStreakIdx"),
+        tone: "streak",
+        streak: quizFeedbackState.correctStreak
+      };
     }
-    return pickNonRepeatingFeedback(CORRECT_FEEDBACK, "lastCorrectIdx");
+    return {
+      text: pickNonRepeatingFeedback(CORRECT_FEEDBACK, "lastCorrectIdx"),
+      tone: "correct",
+      streak: quizFeedbackState.correctStreak
+    };
   }
   quizFeedbackState.correctStreak = 0;
-  return pickNonRepeatingFeedback(INCORRECT_FEEDBACK, "lastIncorrectIdx");
+  return {
+    text: pickNonRepeatingFeedback(INCORRECT_FEEDBACK, "lastIncorrectIdx"),
+    tone: "incorrect",
+    streak: 0
+  };
+}
+
+function getQuizFeedbackDialogue(isCorrect) {
+  return getQuizFeedbackResult(isCorrect).text;
+}
+
+function hideQuizFeedbackToast() {
+  if (quizToastTimer) {
+    clearTimeout(quizToastTimer);
+    quizToastTimer = null;
+  }
+  const toastEl = document.getElementById("quizFeedbackToast");
+  if (toastEl) {
+    toastEl.classList.remove("is-visible");
+  }
+}
+
+function showQuizFeedbackToast(message, tone = "correct", streakCount = 0) {
+  const toastEl = document.getElementById("quizFeedbackToast");
+  const badgeEl = document.getElementById("quizToastBadge");
+  const textEl = document.getElementById("quizToastText");
+  if (!toastEl || !textEl) return;
+
+  if (quizToastTimer) {
+    clearTimeout(quizToastTimer);
+    quizToastTimer = null;
+  }
+
+  toastEl.classList.remove("toast-correct", "toast-streak", "toast-incorrect");
+  if (tone === "streak") {
+    toastEl.classList.add("toast-streak");
+    if (badgeEl) badgeEl.textContent = `STREAK ${streakCount}x`;
+  } else if (tone === "incorrect") {
+    toastEl.classList.add("toast-incorrect");
+    if (badgeEl) badgeEl.textContent = "✕ MALI";
+  } else {
+    toastEl.classList.add("toast-correct");
+    if (badgeEl) badgeEl.textContent = "✓ TAMA";
+  }
+
+  textEl.textContent = message;
+
+  toastEl.classList.remove("is-visible");
+  void toastEl.offsetWidth;
+  toastEl.classList.add("is-visible");
+
+  quizToastTimer = setTimeout(() => {
+    toastEl.classList.remove("is-visible");
+    quizToastTimer = null;
+  }, QUIZ_TOAST_DURATION_MS);
 }
 
 function appendFormattedQuestionText(targetEl, rawText) {
@@ -3421,7 +3485,6 @@ function loadExercises() {
 
   const state = getGradeQuizState(currentGrade);
   const selections = state.selections || {};
-  const feedbacks = state.feedbacks || {};
   const isFinished = Boolean(state.finished);
   const letters = ["A", "B", "C", "D", "E", "F"];
 
@@ -3491,8 +3554,6 @@ function loadExercises() {
     (sec.exercises || []).forEach(q => {
       const qKey = String(q.num);
       const chosenIdx = (typeof selections[qKey] === "number") ? selections[qKey] : null;
-      const correctLetter = letters[q.answerIndex] || (q.answerIndex + 1);
-      const correctText = (q.options && q.options[q.answerIndex]) ? q.options[q.answerIndex] : "";
 
       const card = document.createElement("div");
       card.className = "question-card";
@@ -3510,13 +3571,9 @@ function loadExercises() {
       const optGrid = document.createElement("div");
       optGrid.className = "options-grid";
 
-      const msg = document.createElement("div");
-      msg.className = "feedback-msg";
-      msg.setAttribute("aria-live", "polite");
-
       const optButtons = [];
 
-      const applyQuestionResult = (selectedOptIdx, precomputedMsgText = null) => {
+      const applyQuestionResult = (selectedOptIdx, triggerToast = false) => {
         card.classList.add("answered", "quiz-locked");
         card.classList.toggle("card-correct", selectedOptIdx === q.answerIndex);
         card.classList.toggle("card-wrong", selectedOptIdx !== q.answerIndex);
@@ -3533,35 +3590,23 @@ function loadExercises() {
           }
         });
 
-        let msgText = "";
         if (selectedOptIdx === q.answerIndex) {
-          if (precomputedMsgText) {
+          if (triggerToast) {
+            const fb = getQuizFeedbackResult(true);
+            showQuizFeedbackToast(fb.text, fb.tone, fb.streak);
+          } else {
             quizFeedbackState.correctStreak += 1;
-            msgText = precomputedMsgText;
-          } else {
-            msgText = getQuizFeedbackDialogue(true);
           }
-          msg.classList.remove("show-wrong");
-          msg.classList.add("show-correct");
         } else if (selectedOptIdx !== null) {
-          if (precomputedMsgText) {
-            quizFeedbackState.correctStreak = 0;
-            msgText = precomputedMsgText;
+          if (triggerToast) {
+            const fb = getQuizFeedbackResult(false);
+            showQuizFeedbackToast(fb.text, fb.tone, fb.streak);
           } else {
-            const incorrectDialogue = getQuizFeedbackDialogue(false);
-            msgText = `${incorrectDialogue} Ang tamang sagot ay ${correctLetter}. ${correctText}`;
+            quizFeedbackState.correctStreak = 0;
           }
-          msg.classList.remove("show-correct");
-          msg.classList.add("show-wrong");
         } else {
           quizFeedbackState.correctStreak = 0;
-          msgText = `📝 Walang napiling sagot — ang tamang sagot ay ${correctLetter}. ${correctText}`;
-          msg.classList.remove("show-correct");
-          msg.classList.add("show-wrong");
         }
-
-        msg.textContent = msgText;
-        return msgText;
       };
 
       (q.options || []).forEach((optText, optIndex) => {
@@ -3583,9 +3628,8 @@ function loadExercises() {
           btn.addEventListener("click", () => {
             if (typeof selections[qKey] === "number" || isFinished) return;
             selections[qKey] = optIndex;
-            const renderedMsg = applyQuestionResult(optIndex, null);
-            feedbacks[qKey] = renderedMsg;
-            saveGradeQuizState(currentGrade, { selections, feedbacks, finished: false });
+            applyQuestionResult(optIndex, true);
+            saveGradeQuizState(currentGrade, { selections, finished: false });
             updateLiveQuizCounters();
           });
         }
@@ -3595,13 +3639,12 @@ function loadExercises() {
       });
 
       if (chosenIdx !== null) {
-        applyQuestionResult(chosenIdx, feedbacks[qKey] || null);
+        applyQuestionResult(chosenIdx, false);
       } else if (isFinished) {
-        applyQuestionResult(null, null);
+        applyQuestionResult(null, false);
       }
 
       card.appendChild(optGrid);
-      card.appendChild(msg);
       container.appendChild(card);
     });
   });
