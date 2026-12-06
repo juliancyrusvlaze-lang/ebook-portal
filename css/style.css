@@ -444,44 +444,6 @@ body {
   flex-wrap: wrap;
 }
 
-.star-xp-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--brand-sun-light);
-  color: #78350f;
-  border: 2.5px solid var(--ink-dark);
-  box-shadow: 0 3px 0 var(--ink-dark);
-  padding: 5px 13px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 800;
-  transition: transform var(--dur-ui) var(--ease-fluid), box-shadow var(--dur-ui) var(--ease-fluid);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .star-xp-pill:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 0 var(--ink-dark);
-  }
-}
-
-.star-xp-icon {
-  display: inline-flex;
-  align-items: center;
-}
-
-.star-xp-pill.bump {
-  transform: scale(1.08);
-}
-
-.star-xp-pill strong {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  color: var(--ink-dark);
-  font-variant-numeric: tabular-nums;
-}
-
 .meta-edition {
   font-size: 0.8rem;
   font-weight: 800;
@@ -926,9 +888,9 @@ body {
 
 .cover-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  padding-right: 20px;
+  padding-right: 24px;
   gap: 6px;
 }
 
@@ -943,19 +905,6 @@ body {
   border: 1.5px solid var(--card-soft);
   padding: 2px 9px;
   border-radius: 999px;
-}
-
-.grade-star-pill {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #78350f;
-  background: #fef3c7;
-  border: 1.8px solid #f59e0b;
-  padding: 2px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .cover-emblem {
@@ -3689,8 +3638,7 @@ body {
   .seal-emblem { width: 40px; height: 40px; border-radius: 11px; }
   .brand-titles .brand-name { font-size: 1.22rem; }
   .header-meta { width: auto; gap: 6px; }
-  .meta-edition { display: none; }
-  .star-xp-pill { font-size: 0.76rem; padding: 5px 11px; }
+  .meta-edition { font-size: 0.74rem; padding: 4px 11px; white-space: nowrap; }
   .folio-shell { padding: 0 12px; margin: 14px auto 24px; }
   .masthead-main { padding: 22px 18px 16px; }
   .masthead-main h1 { font-size: 1.65rem; }
@@ -3780,7 +3728,6 @@ body {
   }
   .splash-loader,
   .brand-seal .seal-emblem,
-  .star-xp-pill,
   .meta-edition,
   .download-app-btn,
   .book-volume,

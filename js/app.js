@@ -144,7 +144,6 @@ let grade9LykaStartPageIdx = -1;
 
 const STORAGE_KEY = "sintaklat_progress_v3";
 const AUDIO_PREFS_KEY = "sintaklat_audio_prefs_v1";
-const EXPLORE_STARS_KEY = "sintaklat_explore_stars_v1";
 const REMOTE_AUDIO_BASE = "https://juliancyrusvlaze-lang.github.io/ebook-portal/";
 let useRemoteAudioFallback = false;
 
@@ -155,69 +154,11 @@ function resolveClipAudioUrl(rawSrc) {
 }
 
 const GRADE_QUEST_META = {
-  "Grade 7": { num: "7", starBadgeId: "starsBadgeGr7", realm: "ANTAS 1 • PANITIKAN AT GRAMATIKA" },
-  "Grade 8": { num: "8", starBadgeId: "starsBadgeGr8", realm: "ANTAS 2 • ESTRUKTURA AT PANDIWA" },
-  "Grade 9": { num: "9", starBadgeId: "starsBadgeGr9", realm: "ANTAS 3 • PAGSUSURI AT POKUS" },
-  "Grade 10": { num: "10", starBadgeId: "starsBadgeGr10", realm: "ANTAS 4 • MASUSING GRAMATIKA" }
+  "Grade 7": { num: "7", realm: "ANTAS 1 • PANITIKAN AT GRAMATIKA" },
+  "Grade 8": { num: "8", realm: "ANTAS 2 • ESTRUKTURA AT PANDIWA" },
+  "Grade 9": { num: "9", realm: "ANTAS 3 • PAGSUSURI AT POKUS" },
+  "Grade 10": { num: "10", realm: "ANTAS 4 • MASUSING GRAMATIKA" }
 };
-
-function loadExploreStars() {
-  try {
-    const raw = localStorage.getItem(EXPLORE_STARS_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function awardExploreStar(gradeName, key) {
-  try {
-    const store = loadExploreStars();
-    if (!store[gradeName]) store[gradeName] = {};
-    if (!store[gradeName][key]) {
-      store[gradeName][key] = true;
-      localStorage.setItem(EXPLORE_STARS_KEY, JSON.stringify(store));
-      refreshStarCounters(true);
-    }
-  } catch (e) {}
-}
-
-function refreshStarCounters(animateBump = false) {
-  const exploreStore = loadExploreStars();
-  let totalStars = 0;
-
-  Object.keys(GRADE_QUEST_META).forEach(grade => {
-    let gradeStars = exploreStore[grade] ? Object.keys(exploreStore[grade]).length : 0;
-    const gradeObj = modulesData[grade];
-    const quizSections = (gradeObj && Array.isArray(gradeObj.quizSections)) ? gradeObj.quizSections : [];
-    const quizState = getGradeQuizState(grade);
-    if (quizState.finished && quizSections.length > 0) {
-      const res = computeQuizResults(quizSections, quizState.selections);
-      gradeStars += res.totalCorrect;
-    }
-    totalStars += gradeStars;
-
-    const badgeEl = document.getElementById(GRADE_QUEST_META[grade].starBadgeId);
-    if (badgeEl) {
-      badgeEl.textContent = `⭐ ${gradeStars}`;
-    }
-  });
-
-  const totalEl = document.getElementById("totalStarsCount");
-  if (totalEl) {
-    totalEl.textContent = String(totalStars);
-  }
-
-  if (animateBump) {
-    const pill = document.querySelector(".star-xp-pill");
-    if (pill) {
-      pill.classList.remove("bump");
-      void pill.offsetWidth;
-      pill.classList.add("bump");
-      setTimeout(() => pill.classList.remove("bump"), 320);
-    }
-  }
-}
 
 const lectureAudio = new Audio();
 const preloadAudio = new Audio();
@@ -544,7 +485,6 @@ function refreshDashboardCards() {
       topicEl.textContent = gradeObj.summaryTitle || "";
     }
   });
-  refreshStarCounters(false);
 }
 
 // Initialize Dashboard previews and Splash Loader on load
@@ -694,8 +634,6 @@ function openGrade(gradeName) {
   document.getElementById("moduleView").classList.remove("hidden");
   document.getElementById("currentGradeTitle").textContent = formatGradeLabel(gradeName);
 
-  awardExploreStar(gradeName, "opened_book");
-
   // Reset to first tab
   const firstTabBtn = document.querySelector(".tab-group .tab-btn");
   if (firstTabBtn) {
@@ -720,7 +658,6 @@ function resetCurrentQuiz() {
   const progress = loadSavedProgress();
   delete progress[currentGrade];
   saveProgress(progress);
-  refreshStarCounters(false);
   loadExercises();
   const exTab = document.getElementById("exerciseTab");
   if (exTab) {
@@ -1614,7 +1551,6 @@ function playFromCurrentPage() {
   audioCurrentPageIndex = targetPage.index;
   updateAudioSyncBanner();
   updateSpeakerCharacter(currentGrade, targetPage.sectionIndex, { pageIdx: targetPage.index });
-  awardExploreStar(currentGrade, "played_voice");
 
   if (isClipAudioMode && typeof targetPage.firstClipIndex === "number") {
     playClipAt(targetPage.firstClipIndex, targetPage.firstStart || 0);
@@ -2678,7 +2614,6 @@ function seekAndPlay(targetTime) {
 function playVoice() {
   userManualPaneScrollUntil = 0;
   ensureAudioContextReady();
-  awardExploreStar(currentGrade, "played_voice");
   const statusText = document.getElementById("audioStatusText");
   if (isClipAudioMode && currentAudioClips.length > 0) {
     if (isInBreathPause) {
@@ -3277,7 +3212,6 @@ function finishQuiz() {
   saveGradeQuizState(currentGrade, state);
 
   const results = computeQuizResults(quizSections, state.selections);
-  refreshStarCounters(results.totalCorrect > 0);
   loadExercises();
 
   playQuizFeedbackChime(results.pct >= 75);
@@ -3462,7 +3396,7 @@ function loadExercises() {
         const correctLetter = letters[q.answerIndex] || (q.answerIndex + 1);
         const correctText = (q.options && q.options[q.answerIndex]) ? q.options[q.answerIndex] : "";
         if (chosenIdx === q.answerIndex) {
-          msg.textContent = "🎉 Tama! Mahusay — nakuha mo ang wastong sagot! (+1 ⭐)";
+          msg.textContent = "Tama! Mahusay — nakuha mo ang wastong sagot!";
           msg.classList.add("show-correct");
         } else if (chosenIdx !== null) {
           msg.textContent = `💡 Ang tamang sagot ay ${correctLetter}. ${correctText}`;
