@@ -3651,7 +3651,7 @@ body {
 .creator-theme-gr7 { --creator-accent: #047857; --creator-tint: #ecfdf5; --creator-soft: #a7f3d0; --creator-on-accent: #ffffff; }
 .creator-theme-gr8 { --creator-accent: #f59e0b; --creator-tint: #fffbeb; --creator-soft: #fde68a; --creator-on-accent: #1e293b; }
 .creator-theme-gr9 { --creator-accent: #e11d48; --creator-tint: #fff1f2; --creator-soft: #fecdd3; --creator-on-accent: #ffffff; }
-.creator-theme-gr10 { --creator-accent: #4f46e5; --creator-tint: #eef2ff; --creator-soft: #c7d2fe; --creator-on-accent: #ffffff; }
+.creator-theme-gr10 { --creator-accent: #7c3aed; --creator-tint: #f5f3ff; --creator-soft: #ddd6fe; --creator-on-accent: #ffffff; }
 
 .creator-card {
   display: flex;
