@@ -1,4 +1,4 @@
-const CACHE_NAME = "sintaklat-cache-v3";
+const CACHE_NAME = "sintaklat-cache-v4";
 
 const CORE_PRECACHE_URLS = [
   "./",

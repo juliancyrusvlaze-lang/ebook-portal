@@ -704,7 +704,12 @@
       <!-- ABOUT US VIEW -->
       <section id="aboutView" class="view-section hidden" aria-labelledby="aboutPageTitle">
         <div class="about-top-bar">
-          <button type="button" class="back-btn" onclick="goBack()">&larr; Bumalik sa Tahanan</button>
+          <button type="button" class="back-btn" onclick="goBack()" title="Bumalik sa Tahanan" aria-label="Bumalik sa Tahanan">
+            <svg class="back-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
         </div>
 
         <div class="about-hero">
@@ -794,7 +799,12 @@
       <!-- TEACHER MODE VIEW (PIN-LOCKED) -->
       <section id="teacherView" class="view-section hidden" aria-labelledby="teacherViewTitle">
         <div class="teacher-top-bar">
-          <button type="button" class="back-btn" onclick="goBack()">&larr; Bumalik sa Tahanan</button>
+          <button type="button" class="back-btn" onclick="goBack()" title="Bumalik sa Tahanan" aria-label="Bumalik sa Tahanan">
+            <svg class="back-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
           <div class="teacher-top-tools">
             <button type="button" id="toggleChangePinBtn" class="teacher-tool-btn" onclick="toggleChangePinPanel()">Palitan ang PIN</button>
             <button type="button" id="openClearScoresBtn" class="teacher-tool-btn teacher-danger-btn" onclick="openClearScoresModal()">Burahin ang mga Tala</button>
