@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="theme-color" content="#fffbf2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SintAklat">
+  <link rel="manifest" href="./manifest.json">
   <title>SintAklat-sanayan: Offline na Modyul sa Filipino para sa Junior High School</title>
   <meta name="description" content="SintAklat-sanayan: offline na modyul sa Filipino para sa Junior High School (Baitang 7–10) na may sabayang tinig-basa, animated na tagapagbasa, at 30-aytem na pagsasanay.">
   <meta property="og:title" content="SintAklat-sanayan | Masayang Aklat at Sanayan sa Filipino (JHS)">
@@ -14,6 +18,7 @@
   <link rel="shortcut icon" href="assets/favicon.png?v=4">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=4">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png?v=4">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png?v=4">
   <link rel="apple-touch-icon" sizes="512x512" href="assets/icon.png?v=4">
   <!-- Progressive enhancement fonts when online; clean rounded native fallback when 100% offline -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,6 +88,14 @@
         </div>
 
         <div class="header-meta">
+          <button type="button" id="pwaInstallBtn" class="pwa-install-btn hidden" aria-label="I-install ang SintAklat-sanayan" title="I-install bilang offline web app">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>I-install ang App</span>
+          </button>
           <span class="meta-edition">Baitang 7&ndash;10 &bull; JHS</span>
         </div>
       </div>

@@ -510,11 +510,69 @@ function refreshDashboardCards() {
   });
 }
 
+function initPwaSupport() {
+  const isCapacitorNative = Boolean(
+    window.Capacitor &&
+    typeof window.Capacitor.isNativePlatform === "function" &&
+    window.Capacitor.isNativePlatform()
+  );
+  const isElectronEnv = typeof navigator !== "undefined" && /Electron/i.test(navigator.userAgent || "");
+  const isPwaProtocol =
+    window.location.protocol === "https:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
+  if ("serviceWorker" in navigator && !isCapacitorNative && !isElectronEnv && isPwaProtocol) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
+
+  const installBtn = document.getElementById("pwaInstallBtn");
+  if (!installBtn || isCapacitorNative || isElectronEnv) return;
+
+  const isStandalone =
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+  if (isStandalone) {
+    installBtn.classList.add("hidden");
+    return;
+  }
+
+  let deferredInstallPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn.classList.remove("hidden");
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    installBtn.disabled = true;
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        installBtn.classList.add("hidden");
+      }
+    } catch (e) {}
+    deferredInstallPrompt = null;
+    installBtn.disabled = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    installBtn.classList.add("hidden");
+  });
+}
+
 // Initialize Dashboard previews and Splash Loader on load
 document.addEventListener("DOMContentLoaded", () => {
   runSplashLoader();
   initVolumeControls();
   initInstructorAvatar();
+  initPwaSupport();
 
   const lectureScrollPane = document.getElementById("lecturePaneScroll");
   if (lectureScrollPane) {

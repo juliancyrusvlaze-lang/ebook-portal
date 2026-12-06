@@ -1,0 +1,25 @@
+{
+  "name": "SintAklat-sanayan",
+  "short_name": "SintAklat",
+  "description": "Offline na Modyul sa Filipino para sa Junior High School (Baitang 7–10) na may sabayang tinig-basa, animated na tagapagbasa, at 30-aytem na pagsasanay.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffbf2",
+  "theme_color": "#fffbf2",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

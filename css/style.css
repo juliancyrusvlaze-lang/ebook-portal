@@ -463,6 +463,40 @@ body {
   }
 }
 
+.pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fde047;
+  color: var(--ink-dark);
+  border: 2.5px solid var(--ink-dark);
+  box-shadow: 0 3px 0 var(--ink-dark);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-ui) var(--ease-fluid), box-shadow var(--dur-ui) var(--ease-fluid), background-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pwa-install-btn:hover {
+    background: #fef08a;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--ink-dark);
+  }
+}
+
+.pwa-install-btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 var(--ink-dark);
+  transition-duration: var(--dur-press);
+}
+
 /* =========================================
    MAIN SHELL
    ========================================= */
@@ -3747,6 +3781,7 @@ body {
   .seal-emblem { width: 40px; height: 40px; border-radius: 11px; }
   .brand-titles .brand-name { font-size: 1.22rem; }
   .header-meta { width: auto; gap: 6px; }
+  .pwa-install-btn { min-height: 40px; padding: 5px 10px; font-size: 0.74rem; }
   .meta-edition { font-size: 0.74rem; padding: 4px 11px; white-space: nowrap; }
   .folio-shell { padding: 0 12px; margin: 14px auto 24px; }
   .masthead-main { padding: 22px 18px 16px; }
@@ -3839,6 +3874,7 @@ body {
   .splash-loader,
   .brand-seal .seal-emblem,
   .meta-edition,
+  .pwa-install-btn,
   .download-app-btn,
   .book-volume,
   .book-volume .editorial-book,
