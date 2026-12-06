@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -106,6 +106,12 @@
             <span>I-install ang App</span>
           </button>
           <span class="meta-edition">Baitang 7&ndash;10 &bull; JHS</span>
+          <button type="button" id="teacherModeBtn" class="teacher-lock-btn" onclick="openTeacherPinModal()" aria-label="Mode ng Guro" title="Mode ng Guro (PIN)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </button>
         </div>
       </div>
     </header>
@@ -784,12 +790,206 @@
           </article>
         </div>
       </section>
+
+      <!-- TEACHER MODE VIEW (PIN-LOCKED) -->
+      <section id="teacherView" class="view-section hidden" aria-labelledby="teacherViewTitle">
+        <div class="teacher-top-bar">
+          <button type="button" class="back-btn" onclick="goBack()">&larr; Bumalik sa Tahanan</button>
+          <div class="teacher-top-tools">
+            <button type="button" id="toggleChangePinBtn" class="teacher-tool-btn" onclick="toggleChangePinPanel()">Palitan ang PIN</button>
+            <button type="button" id="openClearScoresBtn" class="teacher-tool-btn teacher-danger-btn" onclick="openClearScoresModal()">Burahin ang mga Tala</button>
+          </div>
+        </div>
+
+        <div class="teacher-hero">
+          <div class="teacher-hero-head">
+            <div>
+              <span class="about-eyebrow">Mode ng Guro &bull; Gradebook</span>
+              <h2 id="teacherViewTitle">Talaan ng mga Iskor</h2>
+              <p class="teacher-subtitle">Pamahalaan ang nakatalang iskor sa device, i-scan ang QR code ng mag-aaral, at i-export bilang CSV para sa Excel.</p>
+            </div>
+            <div class="teacher-actions-row">
+              <button type="button" id="scanQrBtn" class="teacher-primary-btn" onclick="openQrScannerModal()">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span>I-scan ang QR ng Mag-aaral</span>
+              </button>
+              <button type="button" id="exportCsvBtn" class="teacher-secondary-btn" onclick="exportTeacherScoresCsv()">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>I-export sa CSV (Excel)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="changePinPanel" class="pin-change-panel hidden">
+          <h3>Palitan ang Teacher PIN</h3>
+          <form id="changePinForm" class="pin-change-form" onsubmit="submitChangeTeacherPin(event)">
+            <label class="field-group">
+              <span>Kasalukuyang PIN</span>
+              <input type="password" id="currentPinInput" inputmode="numeric" maxlength="8" autocomplete="off" required />
+            </label>
+            <label class="field-group">
+              <span>Bagong PIN (4&ndash;8 karakter)</span>
+              <input type="password" id="newPinInput" inputmode="numeric" minlength="4" maxlength="8" autocomplete="off" required />
+            </label>
+            <label class="field-group">
+              <span>Ulitin ang Bagong PIN</span>
+              <input type="password" id="confirmPinInput" inputmode="numeric" minlength="4" maxlength="8" autocomplete="off" required />
+            </label>
+            <div class="pin-form-actions">
+              <button type="submit" class="teacher-primary-btn">I-save ang PIN</button>
+              <button type="button" class="teacher-tool-btn" onclick="toggleChangePinPanel(false)">Kanselahin</button>
+            </div>
+            <p id="changePinMsg" class="inline-form-msg" role="alert"></p>
+          </form>
+        </div>
+
+        <div class="teacher-stats-grid">
+          <div class="teacher-stat-box">
+            <span class="teacher-stat-label">Bilang ng Tala</span>
+            <strong id="teacherStatTotal" class="teacher-stat-val">0</strong>
+          </div>
+          <div class="teacher-stat-box">
+            <span class="teacher-stat-label">Karaniwang Iskor</span>
+            <strong id="teacherStatAvg" class="teacher-stat-val">0%</strong>
+          </div>
+          <div class="teacher-stat-box">
+            <span class="teacher-stat-label">Pinakamataas</span>
+            <strong id="teacherStatHigh" class="teacher-stat-val">0 / 0</strong>
+          </div>
+        </div>
+
+        <div class="teacher-filters-bar">
+          <label class="filter-field">
+            <span>Baitang</span>
+            <select id="teacherGradeFilter">
+              <option value="ALL">Lahat ng Baitang</option>
+              <option value="Baitang 7">Baitang 7</option>
+              <option value="Baitang 8">Baitang 8</option>
+              <option value="Baitang 9">Baitang 9</option>
+              <option value="Baitang 10">Baitang 10</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Seksyon</span>
+            <select id="teacherSectionFilter">
+              <option value="ALL">Lahat ng Seksyon</option>
+            </select>
+          </label>
+          <label class="filter-field filter-search">
+            <span>Hanapin</span>
+            <input type="search" id="teacherSearchInput" placeholder="Maghanap ng pangalan o seksyon..." />
+          </label>
+        </div>
+
+        <div class="teacher-table-wrap">
+          <table class="teacher-score-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Buong Pangalan</th>
+                <th>Seksyon</th>
+                <th>Baitang</th>
+                <th>Iskor</th>
+                <th>Porsiyento</th>
+                <th>Petsa at Oras</th>
+              </tr>
+            </thead>
+            <tbody id="teacherScoreTableBody"></tbody>
+          </table>
+          <div id="teacherEmptyState" class="teacher-empty-state hidden">
+            Wala pang nakatalang iskor para sa napiling salaan. Kumpletuhin ang pagsasanay o i-scan ang QR code ng mag-aaral.
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="folio-footer">
-      <p><strong>SintAklat-sanayan</strong> &bull; Masayang Modyul sa Filipino para sa Junior High School (Baitang 7&ndash;10) &bull; <button type="button" class="footer-about-link" onclick="openAboutView()">Tungkol sa Amin</button></p>
+      <p><strong>SintAklat-sanayan</strong> &bull; Masayang Modyul sa Filipino para sa Junior High School (Baitang 7&ndash;10) &bull; <button type="button" class="footer-about-link" onclick="openAboutView()">Tungkol sa Amin</button> &bull; <button type="button" class="footer-about-link" onclick="openTeacherPinModal()">Mode ng Guro</button></p>
     </footer>
 
+  </div>
+
+  <!-- STUDENT INFO MODAL (BEFORE QUIZ SUMMARY & QR) -->
+  <div id="studentInfoModal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studentInfoModalTitle">
+    <div class="app-modal-card">
+      <span class="modal-eyebrow">Pagsusumite ng Pagsasanay</span>
+      <h3 id="studentInfoModalTitle">Ilagay ang Iyong Impormasyon</h3>
+      <p class="modal-copy">Itatala ang iyong iskor at gagawan ka ng offline QR code upang maipakita sa iyong guro.</p>
+      <form id="studentInfoForm" class="modal-form" onsubmit="submitStudentQuizInfo(event)">
+        <label class="field-group">
+          <span>Buong Pangalan</span>
+          <input type="text" id="studentNameInput" maxlength="80" placeholder="Hal. Juan Dela Cruz" required />
+        </label>
+        <label class="field-group">
+          <span>Seksyon</span>
+          <input type="text" id="studentSectionInput" maxlength="40" placeholder="Hal. 7 - Rizal" required />
+        </label>
+        <p id="studentInfoError" class="inline-form-msg is-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="submit" class="teacher-primary-btn">Ipagpatuloy at Ipakita ang Iskor</button>
+          <button type="button" class="teacher-tool-btn" onclick="closeStudentInfoModal()">Kanselahin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TEACHER PIN GATE MODAL -->
+  <div id="teacherPinModal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="teacherPinModalTitle">
+    <div class="app-modal-card modal-card-sm">
+      <span class="modal-eyebrow">Protektado ng PIN</span>
+      <h3 id="teacherPinModalTitle">Buksan ang Mode ng Guro</h3>
+      <p class="modal-copy">Ilagay ang Teacher PIN (default: 2026) upang makita ang talaan ng mga iskor at mag-scan ng QR.</p>
+      <form id="teacherPinForm" class="modal-form" onsubmit="submitTeacherPin(event)">
+        <label class="field-group">
+          <span>Teacher PIN</span>
+          <input type="password" id="teacherPinInput" inputmode="numeric" maxlength="8" placeholder="Ilagay ang PIN" autocomplete="off" required />
+        </label>
+        <p id="teacherPinError" class="inline-form-msg is-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="submit" class="teacher-primary-btn">Buksan</button>
+          <button type="button" class="teacher-tool-btn" onclick="closeTeacherPinModal()">Kanselahin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- OFFLINE QR CAMERA SCANNER MODAL -->
+  <div id="teacherQrScannerModal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrScannerModalTitle">
+    <div class="app-modal-card">
+      <span class="modal-eyebrow">Offline QR Scanner</span>
+      <h3 id="qrScannerModalTitle">I-scan ang QR ng Mag-aaral</h3>
+      <div class="qr-scanner-viewport">
+        <video id="qrScannerVideo" autoplay playsinline muted></video>
+        <div class="qr-scanner-reticle" aria-hidden="true"></div>
+      </div>
+      <canvas id="qrScannerCanvas" class="hidden"></canvas>
+      <p id="qrScannerStatus" class="qr-scanner-status" aria-live="polite">Inihahanda ang kamera...</p>
+      <div class="modal-actions">
+        <button type="button" class="teacher-tool-btn" onclick="closeQrScannerModal()">Isara ang Kamera</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOUBLE-CONFIRM CLEAR RECORDS MODAL -->
+  <div id="clearScoresModal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clearScoresModalTitle">
+    <div class="app-modal-card modal-card-sm">
+      <span class="modal-eyebrow">Babala sa Data</span>
+      <h3 id="clearScoresModalTitle">Burahin ang mga Tala</h3>
+      <p id="clearScoresPrompt" class="modal-copy">Sigurado ka bang nais mong burahin ang lahat ng nakatalang iskor?</p>
+      <div class="modal-actions">
+        <button type="button" id="clearStep1Btn" class="teacher-danger-solid-btn" onclick="advanceClearScoresConfirm()">Magpatuloy</button>
+        <button type="button" id="clearStep2Btn" class="teacher-danger-solid-btn hidden" onclick="confirmClearAllScores()">Oo, Burahin Lahat</button>
+        <button type="button" class="teacher-tool-btn" onclick="closeClearScoresModal()">Kanselahin</button>
+      </div>
+    </div>
   </div>
 
   <div id="quizFeedbackToast" class="quiz-feedback-toast" role="status" aria-live="polite" aria-atomic="true">
@@ -797,7 +997,9 @@
     <span id="quizToastText" class="quiz-toast-text"></span>
   </div>
 
-  <script src="js/modules_data.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/modules_data.js?v=6"></script>
+  <script src="js/vendor/qrcode.min.js?v=6"></script>
+  <script src="js/vendor/jsQR.min.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>
