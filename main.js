@@ -7,6 +7,8 @@ function createWindow() {
     height: 820,
     minWidth: 360,
     minHeight: 600,
+    fullscreen: true,
+    resizable: true,
     show: false,
     title: "SintAklat-sanayan",
     icon: path.join(__dirname, 'desktop', 'app.ico'),
@@ -20,7 +22,7 @@ function createWindow() {
 
   win.setMenuBarVisibility(false);
   win.once('ready-to-show', () => {
-    win.maximize();
+    win.setFullScreen(true);
     win.show();
   });
   win.webContents.on('before-input-event', (event, input) => {
