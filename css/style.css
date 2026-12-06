@@ -2969,6 +2969,14 @@ body {
   background: var(--pure-white);
 }
 
+.question-card.card-correct {
+  border-color: #059669;
+}
+
+.question-card.card-wrong {
+  border-color: #e11d48;
+}
+
 .question-item-tag {
   position: absolute;
   top: -12px;
@@ -3105,15 +3113,48 @@ body {
   color: var(--ink-dark) !important;
 }
 
+.option-btn.correct::after {
+  content: "✓ TAMA";
+  margin-left: auto;
+  background: #d1fae5;
+  color: #065f46;
+  border: 2px solid var(--ink-dark);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .option-btn.correct-reveal {
-  background: var(--brand-sun-light) !important;
-  border: 2.5px solid #d97706 !important;
-  color: var(--ink-dark) !important;
+  background: #ecfdf5 !important;
+  border: 2.5px solid #059669 !important;
+  color: #065f46 !important;
 }
 
 .option-btn.correct-reveal .opt-letter {
-  background: #fbbf24 !important;
-  color: var(--ink-dark) !important;
+  background: #a7f3d0 !important;
+  color: #065f46 !important;
+  border-color: #059669 !important;
+}
+
+.option-btn.correct-reveal::after {
+  content: "TAMA";
+  margin-left: auto;
+  background: #d1fae5;
+  color: #065f46;
+  border: 1.5px solid #059669;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .option-btn.wrong {
@@ -3128,10 +3169,30 @@ body {
   border-color: #e11d48 !important;
 }
 
+.option-btn.wrong::after {
+  content: "✕ MALI";
+  margin-left: auto;
+  background: #ffe4e6;
+  color: #9f1239;
+  border: 1.5px solid #e11d48;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .question-card.quiz-locked .option-btn {
   cursor: default;
   transform: none !important;
   box-shadow: 0 2px 0 rgba(30, 41, 59, 0.25) !important;
+}
+
+.question-card.quiz-locked .option-btn:not(.correct):not(.wrong):not(.correct-reveal) {
+  opacity: 0.62;
 }
 
 .feedback-msg {
@@ -3154,9 +3215,9 @@ body {
 
 .feedback-msg.show-wrong {
   display: block;
-  background: #fef3c7;
-  color: #78350f;
-  border-color: #d97706;
+  background: #fff1f2;
+  color: #9f1239;
+  border-color: #e11d48;
   animation: feedbackReveal 180ms var(--ease-out) backwards;
 }
 

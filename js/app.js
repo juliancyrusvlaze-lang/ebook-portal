@@ -457,10 +457,11 @@ function getGradeQuizState(gradeName) {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     return {
       selections: (raw.selections && typeof raw.selections === "object") ? { ...raw.selections } : {},
+      feedbacks: (raw.feedbacks && typeof raw.feedbacks === "object") ? { ...raw.feedbacks } : {},
       finished: Boolean(raw.finished)
     };
   }
-  return { selections: {}, finished: false };
+  return { selections: {}, feedbacks: {}, finished: false };
 }
 
 function saveGradeQuizState(gradeName, state) {
@@ -3451,6 +3452,7 @@ function loadExercises() {
 
   const state = getGradeQuizState(currentGrade);
   const selections = state.selections || {};
+  const feedbacks = state.feedbacks || {};
   const isFinished = Boolean(state.finished);
   const letters = ["A", "B", "C", "D", "E", "F"];
 
@@ -3459,20 +3461,19 @@ function loadExercises() {
 
   const updateLiveQuizCounters = () => {
     const answered = countAnswered();
+    const liveResults = computeQuizResults(quizSections, selections);
     if (scoreLabel) {
-      scoreLabel.textContent = isFinished ? "Kabuuang Iskor" : "Nasagutan";
+      scoreLabel.textContent = isFinished ? "Kabuuang Iskor" : "Kasalukuyang Iskor";
     }
     if (scoreDisplay) {
-      scoreDisplay.textContent = isFinished
-        ? `${results.totalCorrect} / ${allExercises.length}`
-        : `${answered} / ${allExercises.length}`;
+      scoreDisplay.textContent = `${liveResults.totalCorrect} / ${allExercises.length}`;
     }
     if (answeredCounterEl) {
       if (isFinished) {
-        answeredCounterEl.textContent = `Tapos na • Kabuuang Iskor: ${results.totalCorrect} / ${allExercises.length} (${results.pct}%)`;
+        answeredCounterEl.textContent = `Tapos na • Kabuuang Iskor: ${liveResults.totalCorrect} / ${allExercises.length} (${liveResults.pct}%)`;
       } else {
         const readyTag = answered === allExercises.length ? " • Handa nang tapusin!" : "";
-        answeredCounterEl.textContent = `Nasagutan: ${answered} / ${allExercises.length}${readyTag}`;
+        answeredCounterEl.textContent = `Nasagutan: ${answered} / ${allExercises.length} • Iskor: ${liveResults.totalCorrect}${readyTag}`;
       }
     }
   };
@@ -3480,7 +3481,7 @@ function loadExercises() {
   if (subtitleText) {
     subtitleText.textContent = isFinished
       ? "Nai-marka na ang iyong mga sagot. Tingnan ang kabuuang iskor sa itaas o pindutin ang Ulitin upang magsimula muli."
-      : "Piliin ang titik ng iyong sagot sa bawat bilang, pagkatapos ay pindutin ang Tapusin ang Pagsasanay sa ibaba upang makita ang kabuuang iskor.";
+      : "Piliin ang titik ng iyong sagot sa bawat bilang upang makita agad ang puna. Pindutin ang Tapusin ang Pagsasanay sa ibaba upang makita ang kabuuang resulta.";
   }
 
   if (finishBtn) finishBtn.classList.toggle("hidden", isFinished);
@@ -3500,7 +3501,7 @@ function loadExercises() {
 
   updateLiveQuizCounters();
 
-  if (isFinished) resetQuizFeedbackState();
+  resetQuizFeedbackState();
 
   quizSections.forEach(sec => {
     const secHeader = document.createElement("div");
@@ -3521,11 +3522,11 @@ function loadExercises() {
     (sec.exercises || []).forEach(q => {
       const qKey = String(q.num);
       const chosenIdx = (typeof selections[qKey] === "number") ? selections[qKey] : null;
+      const correctLetter = letters[q.answerIndex] || (q.answerIndex + 1);
+      const correctText = (q.options && q.options[q.answerIndex]) ? q.options[q.answerIndex] : "";
 
       const card = document.createElement("div");
       card.className = "question-card";
-      if (chosenIdx !== null && !isFinished) card.classList.add("answered");
-      if (isFinished) card.classList.add("quiz-locked");
 
       const itemTag = document.createElement("span");
       itemTag.className = "question-item-tag";
@@ -3542,6 +3543,57 @@ function loadExercises() {
 
       const msg = document.createElement("div");
       msg.className = "feedback-msg";
+      msg.setAttribute("aria-live", "polite");
+
+      const optButtons = [];
+
+      const applyQuestionResult = (selectedOptIdx, precomputedMsgText = null) => {
+        card.classList.add("answered", "quiz-locked");
+        card.classList.toggle("card-correct", selectedOptIdx === q.answerIndex);
+        card.classList.toggle("card-wrong", selectedOptIdx !== q.answerIndex);
+
+        optButtons.forEach((b, bIdx) => {
+          b.disabled = true;
+          b.classList.remove("selected");
+          if (selectedOptIdx === bIdx && bIdx === q.answerIndex) {
+            b.classList.add("correct");
+          } else if (selectedOptIdx === bIdx && bIdx !== q.answerIndex) {
+            b.classList.add("wrong");
+          } else if (bIdx === q.answerIndex) {
+            b.classList.add("correct-reveal");
+          }
+        });
+
+        let msgText = "";
+        if (selectedOptIdx === q.answerIndex) {
+          if (precomputedMsgText) {
+            quizFeedbackState.correctStreak += 1;
+            msgText = precomputedMsgText;
+          } else {
+            msgText = getQuizFeedbackDialogue(true);
+          }
+          msg.classList.remove("show-wrong");
+          msg.classList.add("show-correct");
+        } else if (selectedOptIdx !== null) {
+          if (precomputedMsgText) {
+            quizFeedbackState.correctStreak = 0;
+            msgText = precomputedMsgText;
+          } else {
+            const incorrectDialogue = getQuizFeedbackDialogue(false);
+            msgText = `${incorrectDialogue} Ang tamang sagot ay ${correctLetter}. ${correctText}`;
+          }
+          msg.classList.remove("show-correct");
+          msg.classList.add("show-wrong");
+        } else {
+          quizFeedbackState.correctStreak = 0;
+          msgText = `📝 Walang napiling sagot — ang tamang sagot ay ${correctLetter}. ${correctText}`;
+          msg.classList.remove("show-correct");
+          msg.classList.add("show-wrong");
+        }
+
+        msg.textContent = msgText;
+        return msgText;
+      };
 
       (q.options || []).forEach((optText, optIndex) => {
         const btn = document.createElement("button");
@@ -3558,48 +3610,25 @@ function loadExercises() {
         btn.appendChild(letterSpan);
         btn.appendChild(textSpan);
 
-        if (isFinished) {
-          btn.disabled = true;
-          if (chosenIdx === optIndex && optIndex === q.answerIndex) {
-            btn.classList.add("correct");
-          } else if (chosenIdx === optIndex && optIndex !== q.answerIndex) {
-            btn.classList.add("wrong");
-          } else if (optIndex === q.answerIndex) {
-            btn.classList.add("correct-reveal");
-          }
-        } else {
-          if (chosenIdx === optIndex) {
-            btn.classList.add("selected");
-          }
+        if (!isFinished && chosenIdx === null) {
           btn.addEventListener("click", () => {
-            optGrid.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
-            btn.classList.add("selected");
-            card.classList.add("answered");
-
+            if (typeof selections[qKey] === "number" || isFinished) return;
             selections[qKey] = optIndex;
-            saveGradeQuizState(currentGrade, { selections, finished: false });
+            const renderedMsg = applyQuestionResult(optIndex, null);
+            feedbacks[qKey] = renderedMsg;
+            saveGradeQuizState(currentGrade, { selections, feedbacks, finished: false });
             updateLiveQuizCounters();
           });
         }
 
+        optButtons.push(btn);
         optGrid.appendChild(btn);
       });
 
-      if (isFinished) {
-        const correctLetter = letters[q.answerIndex] || (q.answerIndex + 1);
-        const correctText = (q.options && q.options[q.answerIndex]) ? q.options[q.answerIndex] : "";
-        if (chosenIdx === q.answerIndex) {
-          msg.textContent = getQuizFeedbackDialogue(true);
-          msg.classList.add("show-correct");
-        } else if (chosenIdx !== null) {
-          const incorrectDialogue = getQuizFeedbackDialogue(false);
-          msg.textContent = `${incorrectDialogue} Ang tamang sagot ay ${correctLetter}. ${correctText}`;
-          msg.classList.add("show-wrong");
-        } else {
-          quizFeedbackState.correctStreak = 0;
-          msg.textContent = `📝 Walang napiling sagot — ang tamang sagot ay ${correctLetter}. ${correctText}`;
-          msg.classList.add("show-wrong");
-        }
+      if (chosenIdx !== null) {
+        applyQuestionResult(chosenIdx, feedbacks[qKey] || null);
+      } else if (isFinished) {
+        applyQuestionResult(null, null);
       }
 
       card.appendChild(optGrid);
