@@ -940,7 +940,13 @@ function buildLectureToc(sections) {
       setActiveLectureToc(sec.index, false, { blockIdx: sec.blockIdx, pageIdx: sec.pageIndex });
       if (isClipAudioMode && typeof sec.clipIndex === "number") {
         if (instructorAvatarState.isTalking) {
-          studentManualBrowseActive = false;
+          if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
+    studentManualBrowseActive = false;
           updateAudioSyncBanner();
           playClipAt(sec.clipIndex, sec.start || 0);
         } else {
@@ -970,7 +976,13 @@ function buildLectureToc(sections) {
           captionEl.textContent = "Walang nakarekord na tinig sa bahaging ito.";
         }
       } else if (instructorAvatarState.isTalking) {
-        studentManualBrowseActive = false;
+        if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
+    studentManualBrowseActive = false;
         updateAudioSyncBanner();
         seekAndPlay(sec.start);
       }
@@ -1228,6 +1240,29 @@ function paginateLectureBlocks(blocksData, blockElsByIdx) {
       hasAudio
     });
   });
+
+  if (flipPages.length > 0) {
+    const endPageIndex = flipPages.length;
+    const lastContentPage = flipPages[endPageIndex - 1];
+    const endPageEl = document.createElement("div");
+    endPageEl.className = "flip-page-content flip-page-end-wrapper";
+    endPageEl.dataset.pageIndex = String(endPageIndex);
+    endPageEl.appendChild(buildEndOfLessonPageEl());
+    storage.appendChild(endPageEl);
+
+    flipPages.push({
+      index: endPageIndex,
+      sectionIndex: lastContentPage ? lastContentPage.sectionIndex : 0,
+      sectionLabel: "Pagtatapos",
+      footLabel: "Wakas",
+      isEndPage: true,
+      pageEl: endPageEl,
+      firstClipIndex: null,
+      firstStart: 0,
+      firstGlobalStart: 0,
+      hasAudio: false
+    });
+  }
 }
 
 function buildEndOfLessonPageEl() {
@@ -1237,7 +1272,7 @@ function buildEndOfLessonPageEl() {
   const iconWrap = document.createElement("div");
   iconWrap.className = "flip-end-emblem";
   iconWrap.setAttribute("aria-hidden", "true");
-  iconWrap.innerHTML = `<svg viewBox="0 0 24 24" width="32" height="32" fill="#fbbf24" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+  iconWrap.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--grade-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="var(--grade-tint)" stroke="var(--ink-dark)" stroke-width="2.1"></circle><path d="M8.5 12.3l2.4 2.5 4.8-5.2" stroke="var(--grade-accent)" stroke-width="2.6"></path></svg>`;
 
   const heading = document.createElement("h4");
   heading.textContent = "Natapos mo ang Aralin!";
@@ -1252,12 +1287,51 @@ function buildEndOfLessonPageEl() {
   btn.addEventListener("click", () => {
     const exTabBtn = document.querySelectorAll(".nav-bar .tab-btn")[1];
     switchTab("exercise", exTabBtn);
+    const exTab = document.getElementById("exerciseTab");
+    if (exTab) {
+      exTab.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   });
 
   wrap.appendChild(iconWrap);
   wrap.appendChild(heading);
   wrap.appendChild(copy);
   wrap.appendChild(btn);
+  return wrap;
+}
+
+function buildEndCompanionPageEl() {
+  const wrap = document.createElement("div");
+  wrap.className = "flip-end-companion";
+
+  const gradePill = document.createElement("span");
+  gradePill.className = "flip-end-grade-pill";
+  gradePill.textContent = formatGradeLabel(currentGrade) || "SintAklat-sanayan";
+
+  const emblem = document.createElement("div");
+  emblem.className = "flip-end-companion-emblem";
+  emblem.setAttribute("aria-hidden", "true");
+  emblem.innerHTML = `<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22z" fill="var(--grade-tint)"></path><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22z" fill="#ffffff"></path><line x1="6" y1="8" x2="9.5" y2="8" stroke="var(--grade-accent)" stroke-width="2.2"></line><line x1="6" y1="12" x2="9.5" y2="12"></line><line x1="14.5" y1="8" x2="18" y2="8" stroke="var(--grade-accent)" stroke-width="2.2"></line><line x1="14.5" y1="12" x2="18" y2="12"></line></svg>`;
+
+  const heading = document.createElement("h4");
+  heading.textContent = "Buod ng Pagbasa";
+
+  const copy = document.createElement("p");
+  copy.textContent = "Kumpleto mo nang nabasa ang lahat ng pahina ng araling ito. Maaari mong balikan ang unang pahina o tumuloy sa pagsasanay.";
+
+  const backBtn = document.createElement("button");
+  backBtn.type = "button";
+  backBtn.className = "flip-end-review-btn";
+  backBtn.textContent = "Bumalik sa Pahina 1";
+  backBtn.addEventListener("click", () => {
+    goToFlipPage(0, { animate: true, source: "manual" });
+  });
+
+  wrap.appendChild(gradePill);
+  wrap.appendChild(emblem);
+  wrap.appendChild(heading);
+  wrap.appendChild(copy);
+  wrap.appendChild(backBtn);
   return wrap;
 }
 
@@ -1274,12 +1348,12 @@ function createLeafSnapshot(pageObj, fallbackHead, fallbackFoot) {
     clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
     body.appendChild(clone);
   } else {
-    body.appendChild(buildEndOfLessonPageEl());
+    body.appendChild(buildEndCompanionPageEl());
   }
 
   const foot = document.createElement("div");
   foot.className = "flip-page-running-foot";
-  foot.textContent = pageObj ? `Pahina ${pageObj.index + 1}` : fallbackFoot;
+  foot.textContent = pageObj ? (pageObj.footLabel || `Pahina ${pageObj.index + 1}`) : fallbackFoot;
 
   frag.appendChild(head);
   frag.appendChild(body);
@@ -1312,9 +1386,9 @@ function mountPageIntoSlot(bodyEl, headEl, footEl, pageObj, fallbackHead, fallba
     bodyEl.appendChild(pageObj.pageEl);
     bodyEl.scrollTop = 0;
     if (headEl) headEl.textContent = pageObj.sectionLabel;
-    if (footEl) footEl.textContent = `Pahina ${pageObj.index + 1}`;
+    if (footEl) footEl.textContent = pageObj.footLabel || `Pahina ${pageObj.index + 1}`;
   } else {
-    bodyEl.appendChild(buildEndOfLessonPageEl());
+    bodyEl.appendChild(buildEndCompanionPageEl());
     bodyEl.scrollTop = 0;
     if (headEl) headEl.textContent = fallbackHead;
     if (footEl) footEl.textContent = fallbackFoot;
@@ -1344,13 +1418,14 @@ function mountSpreadStatic(baseIdx) {
     return;
   }
 
+  const companionHead = formatGradeLabel(currentGrade) || "SintAklat-sanayan";
   const { leftIdx, rightIdx } = getVisiblePageRange(baseIdx);
   const leftPage = flipPages[leftIdx];
   mountPageIntoSlot(leftBody, leftHead, leftFoot, leftPage, "Teksto ng Aralin", "Pahina 1");
 
   if (!single) {
     const rightPage = rightIdx !== -1 ? flipPages[rightIdx] : null;
-    mountPageIntoSlot(rightBody, rightHead, rightFoot, rightPage, "Pagtatapos", "Wakas");
+    mountPageIntoSlot(rightBody, rightHead, rightFoot, rightPage, companionHead, "Wakas");
   }
 }
 
@@ -1389,6 +1464,7 @@ function buildFlipNavigationOptions() {
   const select = document.getElementById("flipPageSelect");
   const scrubber = document.getElementById("flipPageScrubber");
   const total = flipPages.length;
+  const contentTotal = flipPages.filter(p => !p.isEndPage).length || total;
   const single = isSinglePageFlipMode();
 
   if (select) {
@@ -1403,14 +1479,19 @@ function buildFlipNavigationOptions() {
       positions.forEach(pos => {
         const opt = document.createElement("option");
         opt.value = String(pos);
-        if (single || pos + 1 >= total) {
-          opt.textContent = `Pahina ${pos + 1} ng ${total}`;
+        const pgLeft = flipPages[pos];
+        const pgRight = (!single && pos + 1 < total) ? flipPages[pos + 1] : null;
+        if (pgLeft && pgLeft.isEndPage) {
+          opt.textContent = "Pagtatapos (Wakas)";
+        } else if (pgRight && pgRight.isEndPage) {
+          opt.textContent = `Pahina ${pos + 1} • Pagtatapos`;
+        } else if (single || pos + 1 >= contentTotal) {
+          opt.textContent = `Pahina ${pos + 1} ng ${contentTotal}`;
         } else {
-          opt.textContent = `Pahina ${pos + 1}\u2013${pos + 2} ng ${total}`;
+          opt.textContent = `Pahina ${pos + 1}\u2013${pos + 2} ng ${contentTotal}`;
         }
-        const pg = flipPages[pos];
-        if (pg && pg.sectionLabel) {
-          opt.title = pg.sectionLabel;
+        if (pgLeft && pgLeft.sectionLabel) {
+          opt.title = pgLeft.sectionLabel;
         }
         select.appendChild(opt);
       });
@@ -1513,6 +1594,12 @@ function toggleAutoFlip() {
     audioCurrentPageIndex >= 0 &&
     !isPageIndexVisible(audioCurrentPageIndex)
   ) {
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
     goToFlipPage(audioCurrentPageIndex, { animate: true, source: "resync" });
   }
@@ -1583,6 +1670,12 @@ function goToFlipPage(targetPageIdx, opts = {}) {
       studentManualBrowseActive = !audioInTarget;
     }
   } else if (source === "resync" || source === "audio" || source === "restart") {
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
   }
 
@@ -1660,15 +1753,16 @@ function goToFlipPage(targetPageIdx, opts = {}) {
         flipAnimSafetyCommit = () => { mountSpreadStatic(nextBase); };
         flipAnimTimer = setTimeout(() => { finishActiveFlipImmediately(); }, 870);
       } else {
+        const companionHead = formatGradeLabel(currentGrade) || "SintAklat-sanayan";
         if (isForward) {
-          front.appendChild(createLeafSnapshot(oldRight, "Pagtatapos", "Wakas"));
+          front.appendChild(createLeafSnapshot(oldRight, companionHead, "Wakas"));
           back.appendChild(createLeafSnapshot(newLeft, "Teksto ng Aralin", "Pahina 1"));
-          mountPageIntoSlot(rightBody, rightHead, rightFoot, newRight, "Pagtatapos", "Wakas");
+          mountPageIntoSlot(rightBody, rightHead, rightFoot, newRight, companionHead, "Wakas");
           leaf.className = "flip-turning-leaf flip-dir-next";
           void leaf.offsetWidth;
           leaf.classList.add("flip-active");
         } else {
-          front.appendChild(createLeafSnapshot(newRight, "Pagtatapos", "Wakas"));
+          front.appendChild(createLeafSnapshot(newRight, companionHead, "Wakas"));
           back.appendChild(createLeafSnapshot(oldLeft, "Teksto ng Aralin", "Pahina 1"));
           mountPageIntoSlot(leftBody, leftHead, leftFoot, newLeft, "Teksto ng Aralin", "Pahina 1");
           leaf.className = "flip-turning-leaf flip-dir-prev";
@@ -1717,6 +1811,12 @@ function syncFlipBookToAudioWord(wordEl) {
   audioCurrentPageIndex = pIdx;
 
   if (isPageIndexVisible(pIdx)) {
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
     updateAudioSyncBanner();
     scrollWordInsidePaneOnly(wordEl);
@@ -2223,7 +2323,9 @@ function loadAralin() {
         }
       }
       if (statusText) {
-        statusText.textContent = `Naibalik sa Pahina ${normalizeFlipIndex(startPageIdx) + 1} (Bookmark). Pindutin ang Play upang magpatuloy.`;
+        statusText.textContent = (bmPage && bmPage.isEndPage)
+          ? "Naibalik sa Pagtatapos (Bookmark). Maaari ka nang pumunta sa Pagsasanay."
+          : `Naibalik sa Pahina ${normalizeFlipIndex(startPageIdx) + 1} (Bookmark). Pindutin ang Play upang magpatuloy.`;
       }
     }
     return;
@@ -2243,6 +2345,12 @@ function createWordSpan(wordText, start, end) {
   span.dataset.end = end;
 
   span.addEventListener("click", () => {
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
     const pIdx = parseInt(span.dataset.pageIndex, 10);
     if (!isNaN(pIdx)) {
@@ -2927,6 +3035,12 @@ lectureAudio.addEventListener("ended", () => {
     setSoundwavePlaying(false);
     setInstructorTalking(false);
     audioCurrentPageIndex = -1;
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
     updateAudioSyncBanner();
     const progressFill = document.getElementById("readingProgressFill");

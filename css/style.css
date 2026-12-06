@@ -1961,6 +1961,13 @@ body {
   padding-bottom: 8px;
 }
 
+.flip-page-content.flip-page-end-wrapper {
+  height: 100%;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .flip-page-content > *:first-child {
   margin-top: 0;
 }
@@ -2141,6 +2148,93 @@ body {
 }
 
 .flip-end-quiz-btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 var(--ink-dark);
+}
+
+/* COMPANION PANEL FOR EVEN-PAGE FINAL SPREAD */
+.flip-end-companion {
+  height: 100%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 16px;
+  border: 2px solid rgba(30, 41, 59, 0.14);
+  border-radius: 12px;
+  background: #fffbf2;
+  gap: 10px;
+}
+
+.flip-end-grade-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--grade-tint);
+  border: 1.5px solid var(--grade-soft);
+  color: var(--grade-dark);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.flip-end-companion-emblem {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--grade-tint);
+  border: 2px solid var(--ink-dark);
+  box-shadow: 0 3px 0 var(--ink-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flip-end-companion h4 {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--ink-dark);
+}
+
+.flip-end-companion p {
+  font-size: 0.84rem;
+  color: var(--ink-body);
+  max-width: 28ch;
+  line-height: 1.5;
+}
+
+.flip-end-review-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink-dark);
+  border-radius: 12px;
+  background: var(--pure-white);
+  color: var(--ink-dark);
+  box-shadow: 0 3px 0 var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flip-end-review-btn:hover {
+    background: var(--grade-tint);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--ink-dark);
+  }
+}
+
+.flip-end-review-btn:active {
   transform: translateY(2px) scale(0.97);
   box-shadow: 0 1px 0 var(--ink-dark);
 }
