@@ -137,9 +137,13 @@ let lastActiveWordEl = null;
 let clipPauseTimer = null;
 let isInBreathPause = false;
 
+// Baitang 9 exact Angelica -> Lyka handoff boundary ("Mga halimbawa:" before "1. Dahil mahalaga ang edukasyon...")
+let grade9LykaStartBlockIdx = 129;
+let grade9LykaStartClipIdx = 37;
+let grade9LykaStartPageIdx = -1;
+
 const STORAGE_KEY = "sintaklat_progress_v3";
 const AUDIO_PREFS_KEY = "sintaklat_audio_prefs_v1";
-const EXPLORE_STARS_KEY = "sintaklat_explore_stars_v1";
 const REMOTE_AUDIO_BASE = "https://juliancyrusvlaze-lang.github.io/ebook-portal/";
 let useRemoteAudioFallback = false;
 
@@ -150,69 +154,11 @@ function resolveClipAudioUrl(rawSrc) {
 }
 
 const GRADE_QUEST_META = {
-  "Grade 7": { num: "7", starBadgeId: "starsBadgeGr7", realm: "ANTAS 1 • PANITIKAN AT GRAMATIKA" },
-  "Grade 8": { num: "8", starBadgeId: "starsBadgeGr8", realm: "ANTAS 2 • ESTRUKTURA AT PANDIWA" },
-  "Grade 9": { num: "9", starBadgeId: "starsBadgeGr9", realm: "ANTAS 3 • PAGSUSURI AT POKUS" },
-  "Grade 10": { num: "10", starBadgeId: "starsBadgeGr10", realm: "ANTAS 4 • MASUSING GRAMATIKA" }
+  "Grade 7": { num: "7", realm: "ANTAS 1 • PANITIKAN AT GRAMATIKA" },
+  "Grade 8": { num: "8", realm: "ANTAS 2 • ESTRUKTURA AT PANDIWA" },
+  "Grade 9": { num: "9", realm: "ANTAS 3 • PAGSUSURI AT POKUS" },
+  "Grade 10": { num: "10", realm: "ANTAS 4 • MASUSING GRAMATIKA" }
 };
-
-function loadExploreStars() {
-  try {
-    const raw = localStorage.getItem(EXPLORE_STARS_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function awardExploreStar(gradeName, key) {
-  try {
-    const store = loadExploreStars();
-    if (!store[gradeName]) store[gradeName] = {};
-    if (!store[gradeName][key]) {
-      store[gradeName][key] = true;
-      localStorage.setItem(EXPLORE_STARS_KEY, JSON.stringify(store));
-      refreshStarCounters(true);
-    }
-  } catch (e) {}
-}
-
-function refreshStarCounters(animateBump = false) {
-  const exploreStore = loadExploreStars();
-  let totalStars = 0;
-
-  Object.keys(GRADE_QUEST_META).forEach(grade => {
-    let gradeStars = exploreStore[grade] ? Object.keys(exploreStore[grade]).length : 0;
-    const gradeObj = modulesData[grade];
-    const quizSections = (gradeObj && Array.isArray(gradeObj.quizSections)) ? gradeObj.quizSections : [];
-    const quizState = getGradeQuizState(grade);
-    if (quizState.finished && quizSections.length > 0) {
-      const res = computeQuizResults(quizSections, quizState.selections);
-      gradeStars += res.totalCorrect;
-    }
-    totalStars += gradeStars;
-
-    const badgeEl = document.getElementById(GRADE_QUEST_META[grade].starBadgeId);
-    if (badgeEl) {
-      badgeEl.textContent = `⭐ ${gradeStars}`;
-    }
-  });
-
-  const totalEl = document.getElementById("totalStarsCount");
-  if (totalEl) {
-    totalEl.textContent = String(totalStars);
-  }
-
-  if (animateBump) {
-    const pill = document.querySelector(".star-xp-pill");
-    if (pill) {
-      pill.classList.remove("bump");
-      void pill.offsetWidth;
-      pill.classList.add("bump");
-      setTimeout(() => pill.classList.remove("bump"), 320);
-    }
-  }
-}
 
 const lectureAudio = new Audio();
 const preloadAudio = new Audio();
@@ -539,7 +485,6 @@ function refreshDashboardCards() {
       topicEl.textContent = gradeObj.summaryTitle || "";
     }
   });
-  refreshStarCounters(false);
 }
 
 // Initialize Dashboard previews and Splash Loader on load
@@ -689,8 +634,6 @@ function openGrade(gradeName) {
   document.getElementById("moduleView").classList.remove("hidden");
   document.getElementById("currentGradeTitle").textContent = formatGradeLabel(gradeName);
 
-  awardExploreStar(gradeName, "opened_book");
-
   // Reset to first tab
   const firstTabBtn = document.querySelector(".tab-group .tab-btn");
   if (firstTabBtn) {
@@ -705,6 +648,7 @@ function openGrade(gradeName) {
 
 function goBack() {
   pauseVoice();
+  hideQuizFeedbackToast();
   document.getElementById("moduleView").classList.add("hidden");
   document.getElementById("dashboardView").classList.remove("hidden");
   refreshDashboardCards();
@@ -715,7 +659,8 @@ function resetCurrentQuiz() {
   const progress = loadSavedProgress();
   delete progress[currentGrade];
   saveProgress(progress);
-  refreshStarCounters(false);
+  resetQuizFeedbackState();
+  hideQuizFeedbackToast();
   loadExercises();
   const exTab = document.getElementById("exerciseTab");
   if (exTab) {
@@ -725,6 +670,7 @@ function resetCurrentQuiz() {
 
 function switchTab(tabName, btn) {
   pauseVoice();
+  hideQuizFeedbackToast();
   document.getElementById("aralinPptTab").classList.add("hidden");
   document.getElementById("exerciseTab").classList.add("hidden");
   document.querySelectorAll(".nav-bar .tab-btn").forEach(b => {
@@ -932,11 +878,11 @@ function parseRomanSectionTitle(fullText) {
   return { roman: "§", title: String(fullText || "").trim() };
 }
 
-function setActiveLectureToc(secIdx, scrollIntoTocView = false) {
+function setActiveLectureToc(secIdx, scrollIntoTocView = false, speakerContext = null) {
   if (!currentLectureSections || currentLectureSections.length === 0) return;
   const clamped = Math.max(0, Math.min(secIdx, currentLectureSections.length - 1));
   activeLectureSecIndex = clamped;
-  updateSpeakerCharacter(currentGrade, clamped);
+  updateSpeakerCharacter(currentGrade, clamped, speakerContext);
 
   const progressEl = document.getElementById("lectureTocProgress");
   if (progressEl) {
@@ -994,10 +940,16 @@ function buildLectureToc(sections) {
           source: shouldSyncAudio ? "toc-sync" : "manual"
         });
       }
-      setActiveLectureToc(sec.index, false);
+      setActiveLectureToc(sec.index, false, { blockIdx: sec.blockIdx, pageIdx: sec.pageIndex });
       if (isClipAudioMode && typeof sec.clipIndex === "number") {
         if (instructorAvatarState.isTalking) {
-          studentManualBrowseActive = false;
+          if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
+    studentManualBrowseActive = false;
           updateAudioSyncBanner();
           playClipAt(sec.clipIndex, sec.start || 0);
         } else {
@@ -1027,7 +979,13 @@ function buildLectureToc(sections) {
           captionEl.textContent = "Walang nakarekord na tinig sa bahaging ito.";
         }
       } else if (instructorAvatarState.isTalking) {
-        studentManualBrowseActive = false;
+        if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
+    studentManualBrowseActive = false;
         updateAudioSyncBanner();
         seekAndPlay(sec.start);
       }
@@ -1210,6 +1168,9 @@ function paginateLectureBlocks(blocksData, blockElsByIdx) {
     let sawSecInPage = false;
 
     items.forEach(item => {
+      if (item.bi === grade9LykaStartBlockIdx) {
+        grade9LykaStartPageIdx = pIdx;
+      }
       if (item.el.dataset.secIndex !== undefined) {
         const sIdx = parseInt(item.el.dataset.secIndex, 10);
         if (!isNaN(sIdx)) {
@@ -1282,6 +1243,29 @@ function paginateLectureBlocks(blocksData, blockElsByIdx) {
       hasAudio
     });
   });
+
+  if (flipPages.length > 0) {
+    const endPageIndex = flipPages.length;
+    const lastContentPage = flipPages[endPageIndex - 1];
+    const endPageEl = document.createElement("div");
+    endPageEl.className = "flip-page-content flip-page-end-wrapper";
+    endPageEl.dataset.pageIndex = String(endPageIndex);
+    endPageEl.appendChild(buildEndOfLessonPageEl());
+    storage.appendChild(endPageEl);
+
+    flipPages.push({
+      index: endPageIndex,
+      sectionIndex: lastContentPage ? lastContentPage.sectionIndex : 0,
+      sectionLabel: "Pagtatapos",
+      footLabel: "Wakas",
+      isEndPage: true,
+      pageEl: endPageEl,
+      firstClipIndex: null,
+      firstStart: 0,
+      firstGlobalStart: 0,
+      hasAudio: false
+    });
+  }
 }
 
 function buildEndOfLessonPageEl() {
@@ -1291,7 +1275,7 @@ function buildEndOfLessonPageEl() {
   const iconWrap = document.createElement("div");
   iconWrap.className = "flip-end-emblem";
   iconWrap.setAttribute("aria-hidden", "true");
-  iconWrap.innerHTML = `<svg viewBox="0 0 24 24" width="32" height="32" fill="#fbbf24" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+  iconWrap.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--grade-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="var(--grade-tint)" stroke="var(--ink-dark)" stroke-width="2.1"></circle><path d="M8.5 12.3l2.4 2.5 4.8-5.2" stroke="var(--grade-accent)" stroke-width="2.6"></path></svg>`;
 
   const heading = document.createElement("h4");
   heading.textContent = "Natapos mo ang Aralin!";
@@ -1306,6 +1290,10 @@ function buildEndOfLessonPageEl() {
   btn.addEventListener("click", () => {
     const exTabBtn = document.querySelectorAll(".nav-bar .tab-btn")[1];
     switchTab("exercise", exTabBtn);
+    const exTab = document.getElementById("exerciseTab");
+    if (exTab) {
+      exTab.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   });
 
   wrap.appendChild(iconWrap);
@@ -1317,9 +1305,11 @@ function buildEndOfLessonPageEl() {
 
 function createLeafSnapshot(pageObj, fallbackHead, fallbackFoot) {
   const frag = document.createDocumentFragment();
+  const isBlank = !(pageObj && pageObj.pageEl);
   const head = document.createElement("div");
   head.className = "flip-page-running-head";
-  head.textContent = pageObj ? pageObj.sectionLabel : fallbackHead;
+  head.textContent = pageObj ? pageObj.sectionLabel : (fallbackHead || "");
+  if (isBlank && !fallbackHead) head.style.visibility = "hidden";
 
   const body = document.createElement("div");
   body.className = "flip-page-body";
@@ -1327,13 +1317,12 @@ function createLeafSnapshot(pageObj, fallbackHead, fallbackFoot) {
     const clone = pageObj.pageEl.cloneNode(true);
     clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
     body.appendChild(clone);
-  } else {
-    body.appendChild(buildEndOfLessonPageEl());
   }
 
   const foot = document.createElement("div");
   foot.className = "flip-page-running-foot";
-  foot.textContent = pageObj ? `Pahina ${pageObj.index + 1}` : fallbackFoot;
+  foot.textContent = pageObj ? (pageObj.footLabel || `Pahina ${pageObj.index + 1}`) : (fallbackFoot || "");
+  if (isBlank && !fallbackFoot) foot.style.visibility = "hidden";
 
   frag.appendChild(head);
   frag.appendChild(body);
@@ -1362,16 +1351,19 @@ function mountPageIntoSlot(bodyEl, headEl, footEl, pageObj, fallbackHead, fallba
   });
   bodyEl.innerHTML = "";
 
+  const isBlank = !(pageObj && pageObj.pageEl);
+  const pageSlot = bodyEl.closest(".flip-page");
+  if (pageSlot) pageSlot.classList.toggle("is-blank-slot", isBlank);
+
   if (pageObj && pageObj.pageEl) {
     bodyEl.appendChild(pageObj.pageEl);
     bodyEl.scrollTop = 0;
     if (headEl) headEl.textContent = pageObj.sectionLabel;
-    if (footEl) footEl.textContent = `Pahina ${pageObj.index + 1}`;
+    if (footEl) footEl.textContent = pageObj.footLabel || `Pahina ${pageObj.index + 1}`;
   } else {
-    bodyEl.appendChild(buildEndOfLessonPageEl());
     bodyEl.scrollTop = 0;
-    if (headEl) headEl.textContent = fallbackHead;
-    if (footEl) footEl.textContent = fallbackFoot;
+    if (headEl) headEl.textContent = fallbackHead || "";
+    if (footEl) footEl.textContent = fallbackFoot || "";
   }
 }
 
@@ -1395,6 +1387,8 @@ function mountSpreadStatic(baseIdx) {
     if (leftFoot) leftFoot.textContent = "Pahina 0";
     if (rightHead) rightHead.textContent = "";
     if (rightFoot) rightFoot.textContent = "";
+    const rightSlot = rightBody ? rightBody.closest(".flip-page") : null;
+    if (rightSlot) rightSlot.classList.add("is-blank-slot");
     return;
   }
 
@@ -1404,7 +1398,7 @@ function mountSpreadStatic(baseIdx) {
 
   if (!single) {
     const rightPage = rightIdx !== -1 ? flipPages[rightIdx] : null;
-    mountPageIntoSlot(rightBody, rightHead, rightFoot, rightPage, "Pagtatapos", "Wakas");
+    mountPageIntoSlot(rightBody, rightHead, rightFoot, rightPage, "", "");
   }
 }
 
@@ -1443,6 +1437,7 @@ function buildFlipNavigationOptions() {
   const select = document.getElementById("flipPageSelect");
   const scrubber = document.getElementById("flipPageScrubber");
   const total = flipPages.length;
+  const contentTotal = flipPages.filter(p => !p.isEndPage).length || total;
   const single = isSinglePageFlipMode();
 
   if (select) {
@@ -1457,14 +1452,19 @@ function buildFlipNavigationOptions() {
       positions.forEach(pos => {
         const opt = document.createElement("option");
         opt.value = String(pos);
-        if (single || pos + 1 >= total) {
-          opt.textContent = `Pahina ${pos + 1} ng ${total}`;
+        const pgLeft = flipPages[pos];
+        const pgRight = (!single && pos + 1 < total) ? flipPages[pos + 1] : null;
+        if (pgLeft && pgLeft.isEndPage) {
+          opt.textContent = "Pagtatapos (Wakas)";
+        } else if (pgRight && pgRight.isEndPage) {
+          opt.textContent = `Pahina ${pos + 1} • Pagtatapos`;
+        } else if (single || pos + 1 >= contentTotal) {
+          opt.textContent = `Pahina ${pos + 1} ng ${contentTotal}`;
         } else {
-          opt.textContent = `Pahina ${pos + 1}\u2013${pos + 2} ng ${total}`;
+          opt.textContent = `Pahina ${pos + 1}\u2013${pos + 2} ng ${contentTotal}`;
         }
-        const pg = flipPages[pos];
-        if (pg && pg.sectionLabel) {
-          opt.title = pg.sectionLabel;
+        if (pgLeft && pgLeft.sectionLabel) {
+          opt.title = pgLeft.sectionLabel;
         }
         select.appendChild(opt);
       });
@@ -1567,6 +1567,12 @@ function toggleAutoFlip() {
     audioCurrentPageIndex >= 0 &&
     !isPageIndexVisible(audioCurrentPageIndex)
   ) {
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
     goToFlipPage(audioCurrentPageIndex, { animate: true, source: "resync" });
   }
@@ -1605,7 +1611,7 @@ function playFromCurrentPage() {
   studentManualBrowseActive = false;
   audioCurrentPageIndex = targetPage.index;
   updateAudioSyncBanner();
-  awardExploreStar(currentGrade, "played_voice");
+  updateSpeakerCharacter(currentGrade, targetPage.sectionIndex, { pageIdx: targetPage.index });
 
   if (isClipAudioMode && typeof targetPage.firstClipIndex === "number") {
     playClipAt(targetPage.firstClipIndex, targetPage.firstStart || 0);
@@ -1637,6 +1643,12 @@ function goToFlipPage(targetPageIdx, opts = {}) {
       studentManualBrowseActive = !audioInTarget;
     }
   } else if (source === "resync" || source === "audio" || source === "restart") {
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
   }
 
@@ -1715,14 +1727,14 @@ function goToFlipPage(targetPageIdx, opts = {}) {
         flipAnimTimer = setTimeout(() => { finishActiveFlipImmediately(); }, 870);
       } else {
         if (isForward) {
-          front.appendChild(createLeafSnapshot(oldRight, "Pagtatapos", "Wakas"));
+          front.appendChild(createLeafSnapshot(oldRight, "", ""));
           back.appendChild(createLeafSnapshot(newLeft, "Teksto ng Aralin", "Pahina 1"));
-          mountPageIntoSlot(rightBody, rightHead, rightFoot, newRight, "Pagtatapos", "Wakas");
+          mountPageIntoSlot(rightBody, rightHead, rightFoot, newRight, "", "");
           leaf.className = "flip-turning-leaf flip-dir-next";
           void leaf.offsetWidth;
           leaf.classList.add("flip-active");
         } else {
-          front.appendChild(createLeafSnapshot(newRight, "Pagtatapos", "Wakas"));
+          front.appendChild(createLeafSnapshot(newRight, "", ""));
           back.appendChild(createLeafSnapshot(oldLeft, "Teksto ng Aralin", "Pahina 1"));
           mountPageIntoSlot(leftBody, leftHead, leftFoot, newLeft, "Teksto ng Aralin", "Pahina 1");
           leaf.className = "flip-turning-leaf flip-dir-prev";
@@ -1742,7 +1754,7 @@ function goToFlipPage(targetPageIdx, opts = {}) {
 
   const visiblePg = flipPages[nextBase];
   if (visiblePg && !isVoicePlaying && !isInBreathPause) {
-    setActiveLectureToc(visiblePg.sectionIndex, true);
+    setActiveLectureToc(visiblePg.sectionIndex, true, { pageIdx: visiblePg.index });
   }
 }
 
@@ -1771,6 +1783,12 @@ function syncFlipBookToAudioWord(wordEl) {
   audioCurrentPageIndex = pIdx;
 
   if (isPageIndexVisible(pIdx)) {
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
     updateAudioSyncBanner();
     scrollWordInsidePaneOnly(wordEl);
@@ -1877,6 +1895,9 @@ function loadAralin() {
   currentFlipPageIndex = 0;
   audioCurrentPageIndex = -1;
   studentManualBrowseActive = false;
+  grade9LykaStartBlockIdx = 129;
+  grade9LykaStartClipIdx = 37;
+  grade9LykaStartPageIdx = -1;
   lastKnownSinglePageMode = isSinglePageFlipMode();
   setFlipBookmarkTagVisible(false);
   updateAudioSyncBanner();
@@ -1976,6 +1997,29 @@ function loadAralin() {
           blockToClip.set(bi, ci);
         }
       });
+    }
+
+    if (currentGrade === "Grade 9") {
+      for (let bi = 0; bi < data.blocks.length; bi++) {
+        const blk = data.blocks[bi];
+        const nextBlk = bi + 1 < data.blocks.length ? data.blocks[bi + 1] : null;
+        const nextFirstItem = nextBlk && Array.isArray(nextBlk.items) && nextBlk.items[0]
+          ? (typeof nextBlk.items[0] === "string" ? nextBlk.items[0] : (nextBlk.items[0].text || ""))
+          : (nextBlk && nextBlk.text ? nextBlk.text : "");
+        if (
+          blk &&
+          blk.type === "listLabel" &&
+          /^mga\s+halimbawa\s*:/i.test(String(blk.text || "").trim()) &&
+          /Dahil mahalaga ang edukasyon/i.test(nextFirstItem)
+        ) {
+          grade9LykaStartBlockIdx = bi;
+          const mappedLykaClip = blockToClip.get(bi);
+          if (typeof mappedLykaClip === "number") {
+            grade9LykaStartClipIdx = mappedLykaClip;
+          }
+          break;
+        }
+      }
     }
 
     data.blocks.forEach((block, bi) => {
@@ -2112,6 +2156,7 @@ function loadAralin() {
 
       if (blockEl) {
         const blockEnd = +curTimeRef.value.toFixed(2);
+        blockEl.dataset.blockIndex = String(bi);
         blockEl.dataset.start = blockStart;
         blockEl.dataset.end = blockEnd;
         blockElsByIdx[bi] = blockEl;
@@ -2250,7 +2295,9 @@ function loadAralin() {
         }
       }
       if (statusText) {
-        statusText.textContent = `Naibalik sa Pahina ${normalizeFlipIndex(startPageIdx) + 1} (Bookmark). Pindutin ang Play upang magpatuloy.`;
+        statusText.textContent = (bmPage && bmPage.isEndPage)
+          ? "Naibalik sa Pagtatapos (Bookmark). Maaari ka nang pumunta sa Pagsasanay."
+          : `Naibalik sa Pahina ${normalizeFlipIndex(startPageIdx) + 1} (Bookmark). Pindutin ang Play upang magpatuloy.`;
       }
     }
     return;
@@ -2270,11 +2317,31 @@ function createWordSpan(wordText, start, end) {
   span.dataset.end = end;
 
   span.addEventListener("click", () => {
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
     const pIdx = parseInt(span.dataset.pageIndex, 10);
     if (!isNaN(pIdx)) {
       audioCurrentPageIndex = pIdx;
     }
+    const clickedBlock = span.closest(".lecture-block");
+    const clickedBlockIdx = clickedBlock && clickedBlock.dataset.blockIndex !== undefined
+      ? parseInt(clickedBlock.dataset.blockIndex, 10)
+      : NaN;
+    const clickedClipIdx = span.dataset.clipIndex !== undefined
+      ? parseInt(span.dataset.clipIndex, 10)
+      : NaN;
+    updateSpeakerCharacter(
+      currentGrade,
+      activeLectureSecIndex,
+      !isNaN(clickedBlockIdx)
+        ? { blockIdx: clickedBlockIdx }
+        : (!isNaN(clickedClipIdx) ? { clipIdx: clickedClipIdx } : null)
+    );
     updateAudioSyncBanner();
 
     if (isClipAudioMode) {
@@ -2373,12 +2440,16 @@ function updateKaraokeAtTime(clipIdx, curTime) {
   }
 
   const bEls = clipBlockEls[clipIdx] || [];
+  let activeBlockIdx = NaN;
   for (let bi = 0; bi < bEls.length; bi++) {
     const bEl = bEls[bi];
     const bs = parseFloat(bEl.dataset.start);
     const be = parseFloat(bEl.dataset.end);
     const isActiveBlock = !isNaN(bs) && !isNaN(be) && (clampedT + 0.02 >= bs && clampedT <= be + 0.05);
     bEl.classList.toggle("active-paragraph", isActiveBlock);
+    if (isActiveBlock && isNaN(activeBlockIdx) && bEl.dataset.blockIndex !== undefined) {
+      activeBlockIdx = parseInt(bEl.dataset.blockIndex, 10);
+    }
   }
 
   const words = clipWordSpans[clipIdx] || [];
@@ -2397,6 +2468,14 @@ function updateKaraokeAtTime(clipIdx, curTime) {
       activeSpeech = true;
     } else {
       sp.classList.remove("active-word", "spoken-word");
+    }
+  }
+
+  if (activeWordEl) {
+    const wordBlock = activeWordEl.closest(".lecture-block");
+    if (wordBlock && wordBlock.dataset.blockIndex !== undefined) {
+      const wbIdx = parseInt(wordBlock.dataset.blockIndex, 10);
+      if (!isNaN(wbIdx)) activeBlockIdx = wbIdx;
     }
   }
 
@@ -2420,6 +2499,8 @@ function updateKaraokeAtTime(clipIdx, curTime) {
   }
   setInstructorVoiceActive(inVoiceSpan || activeSpeech);
 
+  const speakerCtx = !isNaN(activeBlockIdx) ? { clipIdx, blockIdx: activeBlockIdx } : { clipIdx };
+  let resolvedSecIdx = activeLectureSecIndex;
   if (currentLectureSections.length > 0) {
     let secIdx = -1;
     for (let i = 0; i < currentLectureSections.length; i++) {
@@ -2432,10 +2513,14 @@ function updateKaraokeAtTime(clipIdx, curTime) {
         break;
       }
     }
-    if (secIdx >= 0 && secIdx !== activeLectureSecIndex) {
-      setActiveLectureToc(secIdx, true);
+    if (secIdx >= 0) {
+      resolvedSecIdx = secIdx;
+      if (secIdx !== activeLectureSecIndex) {
+        setActiveLectureToc(secIdx, true, speakerCtx);
+      }
     }
   }
+  updateSpeakerCharacter(currentGrade, resolvedSecIdx, speakerCtx);
 }
 
 function playClipAt(clipIdx, seekTime = 0) {
@@ -2610,7 +2695,6 @@ function seekAndPlay(targetTime) {
 function playVoice() {
   userManualPaneScrollUntil = 0;
   ensureAudioContextReady();
-  awardExploreStar(currentGrade, "played_voice");
   const statusText = document.getElementById("audioStatusText");
   if (isClipAudioMode && currentAudioClips.length > 0) {
     if (isInBreathPause) {
@@ -2787,23 +2871,7 @@ function highlightAtTime(curTime) {
     progressFill.style.width = `${pct.toFixed(1)}%`;
   }
 
-  if (currentLectureSections.length > 0) {
-    let timeSecIdx = 0;
-    for (let i = 0; i < currentLectureSections.length; i++) {
-      const secT = (isClipAudioMode && typeof currentLectureSections[i].globalStart === "number")
-        ? currentLectureSections[i].globalStart
-        : currentLectureSections[i].start;
-      if (curTime >= secT) {
-        timeSecIdx = i;
-      } else {
-        break;
-      }
-    }
-    if (timeSecIdx !== activeLectureSecIndex) {
-      setActiveLectureToc(timeSecIdx, true);
-    }
-  }
-
+  let activeBlockIdx = NaN;
   const blocks = document.querySelectorAll("#lectureContainer .lecture-block");
   blocks.forEach(b => {
     const bClip = isClipAudioMode ? parseInt(b.dataset.clipIndex, 10) : NaN;
@@ -2813,6 +2881,9 @@ function highlightAtTime(curTime) {
     if (!isNaN(bStart) && !isNaN(bEnd)) {
       if (curTime >= bStart && curTime <= bEnd) {
         b.classList.add("active-paragraph");
+        if (isNaN(activeBlockIdx) && b.dataset.blockIndex !== undefined) {
+          activeBlockIdx = parseInt(b.dataset.blockIndex, 10);
+        }
       } else {
         b.classList.remove("active-paragraph");
       }
@@ -2835,6 +2906,9 @@ function highlightAtTime(curTime) {
         document.querySelectorAll(".voice-word.active-word").forEach(w => w.classList.remove("active-word"));
         span.classList.add("active-word");
         span.classList.remove("spoken-word");
+        const wb = span.closest(".lecture-block");
+        const wbIdx = wb && wb.dataset.blockIndex !== undefined ? parseInt(wb.dataset.blockIndex, 10) : NaN;
+        if (!isNaN(wbIdx)) activeBlockIdx = wbIdx;
         syncFlipBookToAudioWord(span);
         updateSpeakerCaptionFromWord(span);
       }
@@ -2842,6 +2916,27 @@ function highlightAtTime(curTime) {
       span.classList.remove("active-word", "spoken-word");
     }
   });
+
+  const simSpeakerCtx = !isNaN(activeBlockIdx) ? { blockIdx: activeBlockIdx } : null;
+  let resolvedSecIdx = activeLectureSecIndex;
+  if (currentLectureSections.length > 0) {
+    let timeSecIdx = 0;
+    for (let i = 0; i < currentLectureSections.length; i++) {
+      const secT = (isClipAudioMode && typeof currentLectureSections[i].globalStart === "number")
+        ? currentLectureSections[i].globalStart
+        : currentLectureSections[i].start;
+      if (curTime >= secT) {
+        timeSecIdx = i;
+      } else {
+        break;
+      }
+    }
+    resolvedSecIdx = timeSecIdx;
+    if (timeSecIdx !== activeLectureSecIndex) {
+      setActiveLectureToc(timeSecIdx, true, simSpeakerCtx);
+    }
+  }
+  updateSpeakerCharacter(currentGrade, resolvedSecIdx, simSpeakerCtx);
 }
 
 lectureAudio.addEventListener("timeupdate", () => {
@@ -2912,6 +3007,12 @@ lectureAudio.addEventListener("ended", () => {
     setSoundwavePlaying(false);
     setInstructorTalking(false);
     audioCurrentPageIndex = -1;
+    if (autoFlipEnabled && !studentManualBrowseActive && flipPages.length > 0) {
+      const endIdx = flipPages.length - 1;
+      if (!isPageIndexVisible(endIdx)) {
+        goToFlipPage(endIdx, { animate: true, source: "audio" });
+      }
+    }
     studentManualBrowseActive = false;
     updateAudioSyncBanner();
     const progressFill = document.getElementById("readingProgressFill");
@@ -3016,6 +3117,144 @@ function changeSlide(step) {
 // =========================================
 // SANAYAN (WORKBOOK EXERCISE) COMPONENT
 // =========================================
+const CORRECT_FEEDBACK = [
+  "Tumpak! Husay mo!",
+  "Sakto! Nakuha mo agad!",
+  "Magaling! Tuloy-tuloy lang!",
+  "Swak na swak ang sagot mo!",
+  "Ayos! Malinaw ang pagkakaunawa mo.",
+  "Bilib ako sa’yo—tama ’yan!",
+  "Galing! Parang handang-handa ka na sa pagsusulit.",
+  "Tama! Ang talas ng isip mo!",
+  "Napakahusay! Isa pang hakbang pasulong.",
+  "Eksakto! Mukhang nakinig ka nang mabuti."
+];
+
+const STREAK_FEEDBACK = [
+  "Grabe, sunod-sunod na tama! Tuloy mo lang!",
+  "Walang sablay! Ang galing ng momentum mo!",
+  "Ang husay ng streak mo! Keep it up!",
+  "Sunod-sunod na tumpak—galing!"
+];
+
+const INCORRECT_FEEDBACK = [
+  "Sayang, malapit na! Subukan muli sa susunod.",
+  "Hindi pa ’yan, pero ayos lang—parte ’yan ng pagkatuto!",
+  "Konting balikan pa sa aralin, makukuha mo rin ’yan.",
+  "Naku, sumablay nang konti! Tingnan ang tamang sagot para matandaan.",
+  "Malapit na sana! Huwag mawalan ng pag-asa.",
+  "Hindi tama sa pagkakataong ito—bawi sa susunod na tanong!",
+  "Oks lang ’yan! Bawat pagkakamali ay dagdag kaalaman.",
+  "Suriin muli ang pangungusap—kaya mo ang susunod!",
+  "Hindi tugma ang napili mo, pero magandang subok pa rin.",
+  "Bawi tayo sa susunod na aytem!"
+];
+
+const quizFeedbackState = {
+  lastCorrectIdx: -1,
+  lastStreakIdx: -1,
+  lastIncorrectIdx: -1,
+  correctStreak: 0
+};
+
+function resetQuizFeedbackState() {
+  quizFeedbackState.lastCorrectIdx = -1;
+  quizFeedbackState.lastStreakIdx = -1;
+  quizFeedbackState.lastIncorrectIdx = -1;
+  quizFeedbackState.correctStreak = 0;
+}
+
+function pickNonRepeatingFeedback(pool, lastIdxKey) {
+  if (!Array.isArray(pool) || pool.length === 0) return "";
+  if (pool.length === 1) {
+    quizFeedbackState[lastIdxKey] = 0;
+    return pool[0];
+  }
+  let idx = Math.floor(Math.random() * pool.length);
+  if (idx === quizFeedbackState[lastIdxKey]) {
+    idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+  }
+  quizFeedbackState[lastIdxKey] = idx;
+  return pool[idx];
+}
+
+let quizToastTimer = null;
+const QUIZ_TOAST_DURATION_MS = 2400;
+
+function getQuizFeedbackResult(isCorrect) {
+  if (isCorrect) {
+    quizFeedbackState.correctStreak += 1;
+    if (quizFeedbackState.correctStreak >= 3 && quizFeedbackState.correctStreak % 2 === 1) {
+      return {
+        text: pickNonRepeatingFeedback(STREAK_FEEDBACK, "lastStreakIdx"),
+        tone: "streak",
+        streak: quizFeedbackState.correctStreak
+      };
+    }
+    return {
+      text: pickNonRepeatingFeedback(CORRECT_FEEDBACK, "lastCorrectIdx"),
+      tone: "correct",
+      streak: quizFeedbackState.correctStreak
+    };
+  }
+  quizFeedbackState.correctStreak = 0;
+  return {
+    text: pickNonRepeatingFeedback(INCORRECT_FEEDBACK, "lastIncorrectIdx"),
+    tone: "incorrect",
+    streak: 0
+  };
+}
+
+function getQuizFeedbackDialogue(isCorrect) {
+  return getQuizFeedbackResult(isCorrect).text;
+}
+
+function hideQuizFeedbackToast() {
+  if (quizToastTimer) {
+    clearTimeout(quizToastTimer);
+    quizToastTimer = null;
+  }
+  const toastEl = document.getElementById("quizFeedbackToast");
+  if (toastEl) {
+    toastEl.classList.remove("is-visible");
+  }
+}
+
+function showQuizFeedbackToast(message, tone = "correct", streakCount = 0) {
+  const toastEl = document.getElementById("quizFeedbackToast");
+  const badgeEl = document.getElementById("quizToastBadge");
+  const textEl = document.getElementById("quizToastText");
+  if (!toastEl || !textEl) return;
+
+  if (quizToastTimer) {
+    clearTimeout(quizToastTimer);
+    quizToastTimer = null;
+  }
+
+  toastEl.classList.remove("toast-correct", "toast-streak", "toast-incorrect");
+  if (tone === "streak") {
+    toastEl.classList.add("toast-streak");
+    if (badgeEl) badgeEl.textContent = `STREAK ${streakCount}x`;
+  } else if (tone === "incorrect") {
+    toastEl.classList.add("toast-incorrect");
+    if (badgeEl) badgeEl.textContent = "✕ MALI";
+  } else {
+    toastEl.classList.add("toast-correct");
+    if (badgeEl) badgeEl.textContent = "✓ TAMA";
+  }
+
+  textEl.textContent = message;
+
+  toastEl.classList.remove("is-visible");
+  void toastEl.offsetWidth;
+  toastEl.classList.add("is-visible");
+
+  quizToastTimer = setTimeout(() => {
+    toastEl.classList.remove("is-visible");
+    quizToastTimer = null;
+  }, QUIZ_TOAST_DURATION_MS);
+}
+
 function appendFormattedQuestionText(targetEl, rawText) {
   const cleanText = String(rawText || "").replace(/^\d+[\.\)]\s*/, "");
   const tokenRegex = /(\*\*[^*]+\*\*|__[^_]+__)/g;
@@ -3198,7 +3437,6 @@ function finishQuiz() {
   saveGradeQuizState(currentGrade, state);
 
   const results = computeQuizResults(quizSections, state.selections);
-  refreshStarCounters(results.totalCorrect > 0);
   loadExercises();
 
   playQuizFeedbackChime(results.pct >= 75);
@@ -3255,20 +3493,19 @@ function loadExercises() {
 
   const updateLiveQuizCounters = () => {
     const answered = countAnswered();
+    const liveResults = computeQuizResults(quizSections, selections);
     if (scoreLabel) {
-      scoreLabel.textContent = isFinished ? "Kabuuang Iskor" : "Nasagutan";
+      scoreLabel.textContent = isFinished ? "Kabuuang Iskor" : "Kasalukuyang Iskor";
     }
     if (scoreDisplay) {
-      scoreDisplay.textContent = isFinished
-        ? `${results.totalCorrect} / ${allExercises.length}`
-        : `${answered} / ${allExercises.length}`;
+      scoreDisplay.textContent = `${liveResults.totalCorrect} / ${allExercises.length}`;
     }
     if (answeredCounterEl) {
       if (isFinished) {
-        answeredCounterEl.textContent = `Tapos na • Kabuuang Iskor: ${results.totalCorrect} / ${allExercises.length} (${results.pct}%)`;
+        answeredCounterEl.textContent = `Tapos na • Kabuuang Iskor: ${liveResults.totalCorrect} / ${allExercises.length} (${liveResults.pct}%)`;
       } else {
         const readyTag = answered === allExercises.length ? " • Handa nang tapusin!" : "";
-        answeredCounterEl.textContent = `Nasagutan: ${answered} / ${allExercises.length}${readyTag}`;
+        answeredCounterEl.textContent = `Nasagutan: ${answered} / ${allExercises.length} • Iskor: ${liveResults.totalCorrect}${readyTag}`;
       }
     }
   };
@@ -3276,7 +3513,7 @@ function loadExercises() {
   if (subtitleText) {
     subtitleText.textContent = isFinished
       ? "Nai-marka na ang iyong mga sagot. Tingnan ang kabuuang iskor sa itaas o pindutin ang Ulitin upang magsimula muli."
-      : "Piliin ang titik ng iyong sagot sa bawat bilang, pagkatapos ay pindutin ang Tapusin ang Pagsasanay sa ibaba upang makita ang kabuuang iskor.";
+      : "Piliin ang titik ng iyong sagot sa bawat bilang upang makita agad ang puna. Pindutin ang Tapusin ang Pagsasanay sa ibaba upang makita ang kabuuang resulta.";
   }
 
   if (finishBtn) finishBtn.classList.toggle("hidden", isFinished);
@@ -3295,6 +3532,8 @@ function loadExercises() {
   }
 
   updateLiveQuizCounters();
+
+  resetQuizFeedbackState();
 
   quizSections.forEach(sec => {
     const secHeader = document.createElement("div");
@@ -3318,8 +3557,6 @@ function loadExercises() {
 
       const card = document.createElement("div");
       card.className = "question-card";
-      if (chosenIdx !== null && !isFinished) card.classList.add("answered");
-      if (isFinished) card.classList.add("quiz-locked");
 
       const itemTag = document.createElement("span");
       itemTag.className = "question-item-tag";
@@ -3334,8 +3571,43 @@ function loadExercises() {
       const optGrid = document.createElement("div");
       optGrid.className = "options-grid";
 
-      const msg = document.createElement("div");
-      msg.className = "feedback-msg";
+      const optButtons = [];
+
+      const applyQuestionResult = (selectedOptIdx, triggerToast = false) => {
+        card.classList.add("answered", "quiz-locked");
+        card.classList.toggle("card-correct", selectedOptIdx === q.answerIndex);
+        card.classList.toggle("card-wrong", selectedOptIdx !== q.answerIndex);
+
+        optButtons.forEach((b, bIdx) => {
+          b.disabled = true;
+          b.classList.remove("selected");
+          if (selectedOptIdx === bIdx && bIdx === q.answerIndex) {
+            b.classList.add("correct");
+          } else if (selectedOptIdx === bIdx && bIdx !== q.answerIndex) {
+            b.classList.add("wrong");
+          } else if (bIdx === q.answerIndex) {
+            b.classList.add("correct-reveal");
+          }
+        });
+
+        if (selectedOptIdx === q.answerIndex) {
+          if (triggerToast) {
+            const fb = getQuizFeedbackResult(true);
+            showQuizFeedbackToast(fb.text, fb.tone, fb.streak);
+          } else {
+            quizFeedbackState.correctStreak += 1;
+          }
+        } else if (selectedOptIdx !== null) {
+          if (triggerToast) {
+            const fb = getQuizFeedbackResult(false);
+            showQuizFeedbackToast(fb.text, fb.tone, fb.streak);
+          } else {
+            quizFeedbackState.correctStreak = 0;
+          }
+        } else {
+          quizFeedbackState.correctStreak = 0;
+        }
+      };
 
       (q.options || []).forEach((optText, optIndex) => {
         const btn = document.createElement("button");
@@ -3352,50 +3624,27 @@ function loadExercises() {
         btn.appendChild(letterSpan);
         btn.appendChild(textSpan);
 
-        if (isFinished) {
-          btn.disabled = true;
-          if (chosenIdx === optIndex && optIndex === q.answerIndex) {
-            btn.classList.add("correct");
-          } else if (chosenIdx === optIndex && optIndex !== q.answerIndex) {
-            btn.classList.add("wrong");
-          } else if (optIndex === q.answerIndex) {
-            btn.classList.add("correct-reveal");
-          }
-        } else {
-          if (chosenIdx === optIndex) {
-            btn.classList.add("selected");
-          }
+        if (!isFinished && chosenIdx === null) {
           btn.addEventListener("click", () => {
-            optGrid.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
-            btn.classList.add("selected");
-            card.classList.add("answered");
-
+            if (typeof selections[qKey] === "number" || isFinished) return;
             selections[qKey] = optIndex;
+            applyQuestionResult(optIndex, true);
             saveGradeQuizState(currentGrade, { selections, finished: false });
             updateLiveQuizCounters();
           });
         }
 
+        optButtons.push(btn);
         optGrid.appendChild(btn);
       });
 
-      if (isFinished) {
-        const correctLetter = letters[q.answerIndex] || (q.answerIndex + 1);
-        const correctText = (q.options && q.options[q.answerIndex]) ? q.options[q.answerIndex] : "";
-        if (chosenIdx === q.answerIndex) {
-          msg.textContent = "🎉 Tama! Mahusay — nakuha mo ang wastong sagot! (+1 ⭐)";
-          msg.classList.add("show-correct");
-        } else if (chosenIdx !== null) {
-          msg.textContent = `💡 Ang tamang sagot ay ${correctLetter}. ${correctText}`;
-          msg.classList.add("show-wrong");
-        } else {
-          msg.textContent = `📝 Walang napiling sagot — ang tamang sagot ay ${correctLetter}. ${correctText}`;
-          msg.classList.add("show-wrong");
-        }
+      if (chosenIdx !== null) {
+        applyQuestionResult(chosenIdx, false);
+      } else if (isFinished) {
+        applyQuestionResult(null, false);
       }
 
       card.appendChild(optGrid);
-      card.appendChild(msg);
       container.appendChild(card);
     });
   });
@@ -3406,8 +3655,8 @@ function loadExercises() {
 // Sprite sheet layout: assets/characters_sprite.png (9 cols x 6 rows)
 //   Row 0: NHEL (Grade 7 All Units)
 //   Row 1: JASMIN (Grade 8 All Units)
-//   Row 2: LYKA (Grade 9 Units VII–VIII)
-//   Row 3: ANGELICA (Grade 9 Units I–VI)
+//   Row 2: LYKA (Grade 9 Section VI "Mga halimbawa:" onward through Unit VIII)
+//   Row 3: ANGELICA (Grade 9 Units I through Section VI "Langkapan")
 //   Row 4: KHARYLLE (Grade 10 Units I–IV)
 //   Row 5: HANNAH (Grade 10 Units V–VIII)
 // Frames per row (0..8):
@@ -3467,12 +3716,21 @@ function getRomanUnitNumber(secIndex) {
   return Math.max(1, (Number(secIndex) || 0) + 1);
 }
 
-function getAssignedCharacter(gradeName, secIndex) {
+function getAssignedCharacter(gradeName, secIndex, context = null) {
   const unitNum = getRomanUnitNumber(secIndex);
   if (gradeName === "Grade 7") return CHARACTER_PROFILES[0]; // NHEL
   if (gradeName === "Grade 8") return CHARACTER_PROFILES[1]; // JASMIN
   if (gradeName === "Grade 9") {
-    return unitNum >= 7 ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3]; // VII-VIII: LYKA, I-VI: ANGELICA
+    if (context && typeof context.blockIdx === "number" && !isNaN(context.blockIdx)) {
+      return context.blockIdx >= grade9LykaStartBlockIdx ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3];
+    }
+    if (context && typeof context.clipIdx === "number" && !isNaN(context.clipIdx)) {
+      return context.clipIdx >= grade9LykaStartClipIdx ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3];
+    }
+    if (context && typeof context.pageIdx === "number" && !isNaN(context.pageIdx) && grade9LykaStartPageIdx >= 0) {
+      return context.pageIdx >= grade9LykaStartPageIdx ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3];
+    }
+    return unitNum >= 7 ? CHARACTER_PROFILES[2] : CHARACTER_PROFILES[3];
   }
   if (gradeName === "Grade 10") {
     return unitNum >= 5 ? CHARACTER_PROFILES[5] : CHARACTER_PROFILES[4]; // V-VIII: HANNAH, I-IV: KHARYLLE
@@ -3493,8 +3751,14 @@ function setInstructorFrame(frameCol) {
   spriteEl.style.backgroundPosition = `${xPct.toFixed(4)}% ${yPct.toFixed(4)}%`;
 }
 
-function updateSpeakerCharacter(gradeName, secIndex) {
-  const assigned = getAssignedCharacter(gradeName, secIndex);
+function updateSpeakerCharacter(gradeName, secIndex, context = null) {
+  const assigned = getAssignedCharacter(gradeName, secIndex, context);
+  if (
+    instructorAvatarState.characterRow === assigned.row &&
+    instructorAvatarState.characterName === assigned.name
+  ) {
+    return;
+  }
   instructorAvatarState.characterRow = assigned.row;
   instructorAvatarState.characterName = assigned.name;
 

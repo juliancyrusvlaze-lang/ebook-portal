@@ -615,6 +615,8 @@ body {
 .svg-dot {
   transform-box: fill-box;
   transform-origin: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .svg-book-main,
@@ -3488,7 +3490,7 @@ body {
     font-size: 0.74rem;
   }
   .speaker-status-badge {
-    font-size: 0.69rem;
+    font-size: 0.7rem;
     padding: 2px 7px;
   }
   .instructor-sprite {
@@ -3500,7 +3502,27 @@ body {
   }
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1023px) {
+  .book-shelf-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .book-stage {
+    padding: 18px 22px 22px 12px;
+  }
+  .editorial-book {
+    max-width: 220px;
+    height: 248px;
+  }
+  .masthead-folio {
+    grid-template-columns: 1fr;
+  }
+  .masthead-art {
+    padding: 0 24px 20px;
+  }
+  .art-scene {
+    max-width: 240px;
+  }
   .folio-header {
     position: relative;
   }
@@ -3592,7 +3614,8 @@ body {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    height: 42px;
+    min-height: 44px;
+    height: 44px;
     width: 100%;
     min-width: 0;
     padding: 0 4px;
@@ -3677,7 +3700,7 @@ body {
     box-shadow: none;
   }
   .flip-page-body {
-    padding: 14px 16px;
+    padding: 14px 16px 28px;
   }
   .lecture-text.flip-book-container {
     font-size: 1.04rem;
@@ -3688,7 +3711,7 @@ body {
   }
   .book-action-pill,
   .book-toggle-pill {
-    min-height: 40px;
+    min-height: 44px;
     font-size: 0.76rem;
   }
   .book-shelf-grid {
@@ -3696,27 +3719,18 @@ body {
     gap: 12px;
   }
   .book-stage {
-    padding: 12px 10px 8px;
+    padding: 14px 18px 18px 10px;
   }
   .editorial-book {
-    max-width: 174px;
-    height: 196px;
+    max-width: 196px;
+    height: 224px;
   }
-}
-
-@media (max-width: 1040px) {
-  .book-shelf-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-  .masthead-folio {
-    grid-template-columns: 1fr;
-  }
-  .masthead-art {
-    padding: 0 24px 24px;
-  }
-  .art-scene {
-    max-width: 250px;
+  .quiz-feedback-toast {
+    width: calc(100vw - 24px);
+    max-width: 440px;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+    bottom: max(18px, env(safe-area-inset-bottom, 18px));
   }
 }
 
@@ -3734,11 +3748,12 @@ body {
   .masthead-downloads { flex-direction: column; width: 100%; }
   .download-app-btn { width: 100%; justify-content: center; min-height: 48px; }
   .book-shelf-grid { grid-template-columns: 1fr; gap: 16px; padding-right: 0; }
-  .editorial-book { max-width: 230px; height: 246px; }
+  .book-stage { padding: 16px 20px 20px 10px; }
+  .editorial-book { max-width: 236px; height: 252px; }
   .nav-bar { flex-direction: column; align-items: stretch; padding: 12px 14px; gap: 10px; margin-bottom: 14px; }
   .nav-left { justify-content: space-between; }
   .tab-group { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .tab-btn { justify-content: center; padding: 9px; font-size: 0.84rem; }
+  .tab-btn { justify-content: center; padding: 9px; font-size: 0.84rem; min-height: 44px; }
   .open-book-spread { padding: 0; border-radius: 0; }
   .audio-deck { padding: 12px; gap: 10px; margin-bottom: 14px; }
   .deck-brand { min-width: 100%; }
@@ -3754,17 +3769,17 @@ body {
   .speaker-caption-box { padding: 6px 8px 4px; }
   .speaker-live-caption { font-size: 0.74rem; }
   .speaker-mobile-controls { padding: 5px 8px 7px; gap: 6px; }
-  .mob-ctrl-btn { height: 40px; padding: 0 2px; font-size: 0.72rem; border-radius: 8px; }
+  .mob-ctrl-btn { min-height: 44px; height: 44px; padding: 0 2px; font-size: 0.72rem; border-radius: 8px; }
   .mob-ctrl-btn.mob-play span,
   .mob-ctrl-btn.mob-pause span { display: none; }
   .mob-ctrl-btn.mob-font { padding: 0 2px; font-size: 0.72rem; }
   .lecture-pane.flip-book-viewport { padding: 8px; }
   .flip-book-spread { height: clamp(330px, 54vh, 450px); min-height: 300px; }
-  .flip-page-body { padding: 12px; }
+  .flip-page-body { padding: 12px 14px 28px; }
   .lecture-text.flip-book-container { font-size: 1rem; line-height: 1.72; }
   .page-header-strip { flex-direction: column; align-items: stretch; gap: 8px; }
   .page-strip-actions { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 6px; }
-  .book-action-pill, .book-toggle-pill { min-height: 42px; padding: 6px 10px; }
+  .book-action-pill, .book-toggle-pill { min-height: 44px; padding: 6px 10px; }
   .flip-book-nav-bar {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
@@ -3774,8 +3789,8 @@ body {
     grid-column: 1 / -1;
     order: -1;
   }
-  .flip-nav-btn { width: 100%; }
-  .flip-page-select { width: 100%; min-height: 40px; }
+  .flip-nav-btn { width: 100%; min-height: 44px; }
+  .flip-page-select { width: 100%; min-height: 44px; }
   .workbook-header { flex-direction: column; align-items: stretch; gap: 14px; }
   .stamp-score-box { width: 100%; justify-content: space-between; }
   .options-grid { grid-template-columns: 1fr; }
