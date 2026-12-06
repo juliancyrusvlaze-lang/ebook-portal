@@ -1,0 +1,95 @@
+name: Build Windows Setup & Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-windows-setup:
+    name: Build Windows Installer (SintAklat-sanayan-Setup.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build one-click NSIS Windows Setup installer
+        run: npm run build:setup
+
+      - name: Verify installer executable & metadata
+        shell: pwsh
+        run: |
+          $setup = Get-Item "dist/SintAklat-sanayan-Setup.exe" -ErrorAction Stop
+          Write-Host "Built: $($setup.FullName) ($([math]::Round($setup.Length / 1MB, 2)) MB)"
+          $setup.VersionInfo | Format-List ProductName, FileDescription, CompanyName, ProductVersion, FileVersion
+
+      - name: Upload Windows Setup Installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SintAklat-sanayan-Windows-Setup
+          path: dist/SintAklat-sanayan-Setup.exe
+          if-no-files-found: error
+
+  build-android-apk:
+    name: Build Android APK (SintAklat-sanayan.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync web assets to Capacitor Android
+        run: |
+          mkdir -p www/css www/js www/assets
+          cp index.html www/index.html
+          cp -r css/* www/css/
+          cp -r js/* www/js/
+          cp assets/icon.png assets/favicon.png assets/characters_sprite.png assets/qr_code_* www/assets/
+          if [ -d audio ]; then
+            mkdir -p www/audio
+            cp -r audio/* www/audio/
+          fi
+          npx cap copy android
+
+      - name: Build debug APK with Gradle
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Stage APK for upload
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/SintAklat-sanayan.apk
+          ls -lh dist/SintAklat-sanayan.apk
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SintAklat-sanayan-Android-APK
+          path: dist/SintAklat-sanayan.apk
+          if-no-files-found: error

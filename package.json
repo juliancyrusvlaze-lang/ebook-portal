@@ -7,23 +7,50 @@
   "scripts": {
     "desktop": "electron .",
     "build:exe": "powershell -ExecutionPolicy Bypass -File ./build-exe.ps1",
-    "dist": "electron-builder --win --dir",
-    "sync:web": "powershell -ExecutionPolicy Bypass -Command \"Copy-Item -Path index.html -Destination www/index.html -Force; Copy-Item -Path css/* -Destination www/css/ -Recurse -Force; Copy-Item -Path js/* -Destination www/js/ -Recurse -Force; Copy-Item -Path assets/* -Destination www/assets/ -Recurse -Force; if (Test-Path audio) { New-Item -ItemType Directory -Path www/audio -Force | Out-Null; Copy-Item -Path audio/* -Destination www/audio/ -Recurse -Force }\"",
+    "build:setup": "electron-builder --win nsis --publish never",
+    "dist": "electron-builder --win nsis --publish never",
+    "sync:web": "powershell -ExecutionPolicy Bypass -Command \"New-Item -ItemType Directory -Path www/css,www/js,www/assets -Force | Out-Null; Copy-Item -Path index.html -Destination www/index.html -Force; Copy-Item -Path css/* -Destination www/css/ -Recurse -Force; Copy-Item -Path js/* -Destination www/js/ -Recurse -Force; Copy-Item -Path assets/icon.png,assets/favicon.png,assets/characters_sprite.png,assets/qr_code_*.png,assets/qr_code_*.svg -Destination www/assets/ -Force; if (Test-Path audio) { New-Item -ItemType Directory -Path www/audio -Force | Out-Null; Copy-Item -Path audio/* -Destination www/audio/ -Recurse -Force }\"",
     "cap:copy": "npm run sync:web && npx cap copy android",
     "cap:sync": "npm run sync:web && npx cap sync android"
   },
   "build": {
     "appId": "com.modyul.filipino",
     "productName": "SintAklat-sanayan",
+    "copyright": "Copyright © 2026 Cyrus Vlaze M. Julian",
     "includeSubNodeModules": false,
     "nodeGypRebuild": false,
+    "asar": true,
+    "asarUnpack": [
+      "audio/**/*"
+    ],
     "win": {
       "icon": "desktop/app.ico",
+      "publisherName": "Cyrus Vlaze M. Julian",
+      "forceCodeSigning": false,
+      "signAndEditExecutable": true,
       "target": [
-        "dir",
-        "portable"
-      ],
-      "sign": false
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SintAklat-sanayan",
+      "uninstallDisplayName": "SintAklat-sanayan 1.0.0",
+      "installerIcon": "desktop/app.ico",
+      "uninstallerIcon": "desktop/app.ico",
+      "installerHeaderIcon": "desktop/app.ico",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "artifactName": "SintAklat-sanayan-Setup.exe"
     },
     "directories": {
       "output": "dist"
@@ -33,7 +60,13 @@
       "index.html",
       "css/**/*",
       "js/**/*",
-      "assets/**/*",
+      "assets/icon.png",
+      "assets/favicon.png",
+      "assets/characters_sprite.png",
+      "assets/qr_code_exe.png",
+      "assets/qr_code_exe.svg",
+      "assets/qr_code_permanent.png",
+      "assets/qr_code_permanent.svg",
       "audio/**/*",
       "desktop/app.ico"
     ]

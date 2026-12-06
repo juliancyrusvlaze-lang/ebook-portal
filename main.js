@@ -17,10 +17,12 @@ function createWindow() {
     }
   });
 
+  win.setMenuBarVisibility(false);
   win.maximize();
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
+app.setAppUserModelId('com.modyul.filipino');
 app.whenReady().then(() => {
   createWindow();
 
