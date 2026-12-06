@@ -1918,6 +1918,8 @@ body {
 .flip-page-body {
   flex: 1;
   min-height: 0;
+  position: relative;
+  z-index: 2;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 12px 16px 26px;
@@ -1970,6 +1972,10 @@ body {
   pointer-events: none;
   z-index: 20;
   will-change: transform;
+}
+
+.flip-turning-leaf * {
+  pointer-events: none;
 }
 
 .flip-turning-leaf.flip-dir-next {
@@ -2321,11 +2327,13 @@ body {
 }
 
 .voice-word {
+  position: relative;
   display: inline-block;
   padding: 0 3px;
   margin: 0 1px;
   border-radius: 6px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 130ms var(--ease-out), background-color 130ms ease, box-shadow 130ms ease;
 }
 

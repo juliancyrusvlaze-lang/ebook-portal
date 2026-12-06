@@ -7,6 +7,7 @@ function createWindow() {
     height: 820,
     minWidth: 360,
     minHeight: 600,
+    show: false,
     title: "SintAklat-sanayan",
     icon: path.join(__dirname, 'desktop', 'app.ico'),
     autoHideMenuBar: true,
@@ -18,7 +19,20 @@ function createWindow() {
   });
 
   win.setMenuBarVisibility(false);
-  win.maximize();
+  win.once('ready-to-show', () => {
+    win.maximize();
+    win.show();
+  });
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F11') {
+      win.setFullScreen(!win.isFullScreen());
+      event.preventDefault();
+    } else if (input.key === 'Escape' && win.isFullScreen()) {
+      win.setFullScreen(false);
+      event.preventDefault();
+    }
+  });
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
