@@ -41,6 +41,15 @@ namespace SintAklatSanayan
                     ExtractEmbeddedResource("icon.png", Path.Combine(appDataDir, "assets", "icon.png"));
                     ExtractEmbeddedResource("characters_sprite.png", Path.Combine(appDataDir, "assets", "characters_sprite.png"));
 
+                    foreach (string resName in Assembly.GetExecutingAssembly().GetManifestResourceNames())
+                    {
+                        if (resName.StartsWith("quiz_audio/", StringComparison.Ordinal))
+                        {
+                            string fileName = resName.Substring("quiz_audio/".Length);
+                            ExtractEmbeddedResource(resName, Path.Combine(appDataDir, "assets", "audio", "quiz", fileName));
+                        }
+                    }
+
                     targetIndex = Path.Combine(appDataDir, "index.html");
                 }
 

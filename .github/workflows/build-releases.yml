@@ -69,6 +69,10 @@ jobs:
           cp -r css/* www/css/
           cp -r js/* www/js/
           cp assets/icon.png assets/favicon.png assets/characters_sprite.png assets/qr_code_* www/assets/
+          if [ -d assets/audio/quiz ]; then
+            mkdir -p www/assets/audio/quiz
+            cp assets/audio/quiz/*.mp3 www/assets/audio/quiz/
+          fi
           if [ -d audio ]; then
             mkdir -p www/audio
             cp -r audio/* www/audio/

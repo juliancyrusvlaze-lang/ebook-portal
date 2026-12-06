@@ -224,6 +224,7 @@ $csFile = Join-Path $desktopDir "Program.cs"
 
 $iconAsset = Join-Path $assetsDir "icon.png"
 $spriteAsset = Join-Path $assetsDir "characters_sprite.png"
+$quizAudioDir = Join-Path $assetsDir "audio\quiz"
 
 $argsList = @(
     "/target:winexe",
@@ -236,9 +237,16 @@ $argsList = @(
     "/resource:`"$(Join-Path $root 'js\modules_data.js')`",modules_data.js",
     "/resource:`"$(Join-Path $assetsDir 'favicon.png')`",favicon.png",
     "/resource:`"$iconAsset`",icon.png",
-    "/resource:`"$spriteAsset`",characters_sprite.png",
-    "`"$csFile`""
+    "/resource:`"$spriteAsset`",characters_sprite.png"
 )
+
+if (Test-Path $quizAudioDir) {
+    Get-ChildItem -Path $quizAudioDir -Filter "*.mp3" | ForEach-Object {
+        $argsList += "/resource:`"$($_.FullName)`",quiz_audio/$($_.Name)"
+    }
+}
+
+$argsList += "`"$csFile`""
 
 & $csc $argsList
 

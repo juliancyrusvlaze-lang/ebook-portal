@@ -163,6 +163,28 @@ const GRADE_QUEST_META = {
 const lectureAudio = new Audio();
 const preloadAudio = new Audio();
 preloadAudio.preload = "auto";
+const quizFeedbackAudio = new Audio();
+quizFeedbackAudio.preload = "auto";
+
+function stopQuizFeedbackVoice() {
+  try {
+    quizFeedbackAudio.pause();
+    quizFeedbackAudio.currentTime = 0;
+  } catch (e) {}
+}
+
+function playQuizFeedbackVoice(audioSrc) {
+  if (!audioSrc || audioPrefs.muted || getEffectiveAudioGain() <= 0) return;
+  try {
+    stopQuizFeedbackVoice();
+    quizFeedbackAudio.src = audioSrc;
+    quizFeedbackAudio.volume = Math.min(1, Math.max(0, getEffectiveAudioGain()));
+    const playPromise = quizFeedbackAudio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {});
+    }
+  } catch (e) {}
+}
 // Offline feedback chimes (avoids 404 requests when feedback MP3s are absent)
 function playQuizFeedbackChime(isPassing) {
   if (audioPrefs.muted || getEffectiveAudioGain() <= 0) return;
@@ -406,6 +428,7 @@ function toggleVoiceMute() {
     }
   } else {
     audioPrefs.muted = true;
+    stopQuizFeedbackVoice();
   }
   saveAudioPrefs();
   applyAudioGain();
@@ -3164,18 +3187,22 @@ function resetQuizFeedbackState() {
   quizFeedbackState.correctStreak = 0;
 }
 
-function pickNonRepeatingFeedback(pool, lastIdxKey) {
-  if (!Array.isArray(pool) || pool.length === 0) return "";
+function pickNonRepeatingFeedbackEntry(pool, lastIdxKey) {
+  if (!Array.isArray(pool) || pool.length === 0) return { text: "", index: -1 };
   if (pool.length === 1) {
     quizFeedbackState[lastIdxKey] = 0;
-    return pool[0];
+    return { text: pool[0], index: 0 };
   }
   let idx = Math.floor(Math.random() * pool.length);
   if (idx === quizFeedbackState[lastIdxKey]) {
     idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
   }
   quizFeedbackState[lastIdxKey] = idx;
-  return pool[idx];
+  return { text: pool[idx], index: idx };
+}
+
+function pickNonRepeatingFeedback(pool, lastIdxKey) {
+  return pickNonRepeatingFeedbackEntry(pool, lastIdxKey).text;
 }
 
 let quizToastTimer = null;
@@ -3185,23 +3212,29 @@ function getQuizFeedbackResult(isCorrect) {
   if (isCorrect) {
     quizFeedbackState.correctStreak += 1;
     if (quizFeedbackState.correctStreak >= 3 && quizFeedbackState.correctStreak % 2 === 1) {
+      const entry = pickNonRepeatingFeedbackEntry(STREAK_FEEDBACK, "lastStreakIdx");
       return {
-        text: pickNonRepeatingFeedback(STREAK_FEEDBACK, "lastStreakIdx"),
+        text: entry.text,
         tone: "streak",
-        streak: quizFeedbackState.correctStreak
+        streak: quizFeedbackState.correctStreak,
+        audioSrc: entry.index >= 0 ? `assets/audio/quiz/streak_${String(entry.index + 1).padStart(2, "0")}.mp3` : ""
       };
     }
+    const entry = pickNonRepeatingFeedbackEntry(CORRECT_FEEDBACK, "lastCorrectIdx");
     return {
-      text: pickNonRepeatingFeedback(CORRECT_FEEDBACK, "lastCorrectIdx"),
+      text: entry.text,
       tone: "correct",
-      streak: quizFeedbackState.correctStreak
+      streak: quizFeedbackState.correctStreak,
+      audioSrc: entry.index >= 0 ? `assets/audio/quiz/correct_${String(entry.index + 1).padStart(2, "0")}.mp3` : ""
     };
   }
   quizFeedbackState.correctStreak = 0;
+  const entry = pickNonRepeatingFeedbackEntry(INCORRECT_FEEDBACK, "lastIncorrectIdx");
   return {
-    text: pickNonRepeatingFeedback(INCORRECT_FEEDBACK, "lastIncorrectIdx"),
+    text: entry.text,
     tone: "incorrect",
-    streak: 0
+    streak: 0,
+    audioSrc: entry.index >= 0 ? `assets/audio/quiz/incorrect_${String(entry.index + 1).padStart(2, "0")}.mp3` : ""
   };
 }
 
@@ -3210,6 +3243,7 @@ function getQuizFeedbackDialogue(isCorrect) {
 }
 
 function hideQuizFeedbackToast() {
+  stopQuizFeedbackVoice();
   if (quizToastTimer) {
     clearTimeout(quizToastTimer);
     quizToastTimer = null;
@@ -3594,6 +3628,7 @@ function loadExercises() {
           if (triggerToast) {
             const fb = getQuizFeedbackResult(true);
             showQuizFeedbackToast(fb.text, fb.tone, fb.streak);
+            playQuizFeedbackVoice(fb.audioSrc);
           } else {
             quizFeedbackState.correctStreak += 1;
           }
@@ -3601,6 +3636,7 @@ function loadExercises() {
           if (triggerToast) {
             const fb = getQuizFeedbackResult(false);
             showQuizFeedbackToast(fb.text, fb.tone, fb.streak);
+            playQuizFeedbackVoice(fb.audioSrc);
           } else {
             quizFeedbackState.correctStreak = 0;
           }
