@@ -789,7 +789,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 14px 10px;
+  padding: 14px 20px 20px 10px;
 }
 
 .editorial-book {
@@ -807,8 +807,13 @@ body {
   box-shadow:
     inset 8px 0 0 -1px rgba(255, 255, 255, 0.36),
     inset 11px 0 6px -2px rgba(30, 41, 59, 0.14),
-    -4px 6px 0 rgba(15, 23, 42, 0.24),
-    -10px 14px 22px -6px rgba(15, 23, 42, 0.36);
+    2px 2px 0 0 #fffbf2,
+    3px 3px 0 0 #d6c8ac,
+    5px 5px 0 0 #fffbf2,
+    6px 6px 0 0 #cfc0a2,
+    8px 8px 0 0 #fffbf2,
+    10px 10px 0 0 var(--ink-dark),
+    14px 18px 22px -6px rgba(15, 23, 42, 0.38);
   transition: transform 280ms var(--ease-fluid), box-shadow 280ms var(--ease-fluid);
   will-change: transform;
 }
@@ -942,8 +947,13 @@ body {
     box-shadow:
       inset 8px 0 0 -1px rgba(255, 255, 255, 0.36),
       inset 11px 0 6px -2px rgba(30, 41, 59, 0.14),
-      -7px 12px 0 rgba(15, 23, 42, 0.24),
-      -14px 20px 26px -6px rgba(15, 23, 42, 0.4);
+      2px 2px 0 0 #fffbf2,
+      3px 3px 0 0 #d6c8ac,
+      5px 5px 0 0 #fffbf2,
+      6px 6px 0 0 #cfc0a2,
+      8px 8px 0 0 #fffbf2,
+      10px 10px 0 0 var(--ink-dark),
+      18px 25px 28px -6px rgba(15, 23, 42, 0.45);
   }
   .book-volume:hover .cover-footer {
     background: var(--pure-white);
@@ -965,8 +975,13 @@ body {
   box-shadow:
     inset 8px 0 0 -1px rgba(255, 255, 255, 0.36),
     inset 11px 0 6px -2px rgba(30, 41, 59, 0.14),
-    -7px 12px 0 rgba(15, 23, 42, 0.24),
-    -14px 20px 26px -6px rgba(15, 23, 42, 0.4);
+    2px 2px 0 0 #fffbf2,
+    3px 3px 0 0 #d6c8ac,
+    5px 5px 0 0 #fffbf2,
+    6px 6px 0 0 #cfc0a2,
+    8px 8px 0 0 #fffbf2,
+    10px 10px 0 0 var(--ink-dark),
+    18px 25px 28px -6px rgba(15, 23, 42, 0.45);
 }
 
 .book-volume:active {
@@ -977,6 +992,16 @@ body {
 
 .book-volume:active .editorial-book {
   transform: translateY(-1px) rotate(0deg);
+  box-shadow:
+    inset 8px 0 0 -1px rgba(255, 255, 255, 0.36),
+    inset 11px 0 6px -2px rgba(30, 41, 59, 0.14),
+    2px 2px 0 0 #fffbf2,
+    3px 3px 0 0 #d6c8ac,
+    5px 5px 0 0 #fffbf2,
+    6px 6px 0 0 #cfc0a2,
+    8px 8px 0 0 #fffbf2,
+    10px 10px 0 0 var(--ink-dark),
+    12px 15px 16px -6px rgba(15, 23, 42, 0.34);
   transition-duration: var(--dur-press);
 }
 
